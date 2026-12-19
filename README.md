@@ -13,5 +13,5 @@ Systems architect & self-employed investor. I build schema-driven multi-agent AI
 - **Sanitized Skill Cards** — Production-grade skill contracts with explicit inputs, exit conditions, and failure modes prevented.
 
 ### Follow or Request a Benchmark
-- **X:** [@markprovenzano](https://x.com/markprovenzano) — Compact scorecards, build notes, and AI + finance tooling.
+- **X:** [@markprovenzano8](https://x.com/markprovenzano8) — Compact scorecards, build notes, and AI + finance tooling.
 - **Request a Benchmark:** Open a post in **GitHub Discussions** if you want a specific model slot, prompt contract, or workflow tested against deterministic gates.
