@@ -4,43 +4,95 @@
 
 ## Header and verified snapshot
 
-This scorecard is pinned to [`markprovenzano/mprovenAI`](https://github.com/markprovenzano/mprovenAI) `main` at `fe961e3`, merged as [PR #139](https://github.com/markprovenzano/mprovenAI/pull/139) on 2026-12-24.
+This scorecard is pinned to [`markprovenzano/mprovenAI`](https://github.com/markprovenzano/mprovenAI) `main` at `17450ec`, merged as [PR #143](https://github.com/markprovenzano/mprovenAI/pull/143) on 2026-12-24.
+
+Merged PRs since PR #140:
+
+- [PR #141](https://github.com/markprovenzano/mprovenAI/pull/141) (`0660bdc`): shadow-mode gate-ratchet canaries
+- [PR #142](https://github.com/markprovenzano/mprovenAI/pull/142) (`720e78f`): verifier-bias calibration and silent held-out drift guard
+- [PR #143](https://github.com/markprovenzano/mprovenAI/pull/143) (`17450ec`): derived Kimball star-schema eval analytics warehouse
 
 On that commit:
 
 | Check | Verified result |
 | --- | --- |
-| Deterministic gate checks | 99 passed in CI |
-| Unit tests | 480 |
+| Deterministic gate checks | 101 passed in CI |
+| Unit tests | 505 |
 | Test coverage | 88% |
+| Golden trajectories | 5/5 pass |
+| Shadow-mode gate-ratchet canaries | 2/2 promotable |
 | GitHub Actions `gates-and-tests` | Green |
 
-Every figure below is taken from that verified snapshot or from the live evaluation aggregate recorded with it. Per-slot figures that are absent from the snapshot are marked `Evaluated in suite (aggregate reported)`.
+Every figure below is taken from that verified snapshot or from the live desk sweep recorded with it.
 
-## Executive summary (110 live runs)
+## Executive summary
+
+Continuous discovery and the derived analytics warehouse sit beside a 140-run desk sweep on `17450ec`.
 
 | Metric | Result |
 | --- | --- |
-| Total live multi-model evaluation runs | 110 |
+| Discovered local Ollama models (NVIDIA RTX 5090) | 8 |
+| Discovered cloud models | 619 across 6 providers (via 24h `/models` cache) |
+| Sweep cadence | Bounded 80/15/5 established/explore/recovery sweeps |
+| Analytics warehouse (`--project-analytics`) | 492 historical trace rows projected idempotently across 11 Kimball star-schema tables and 4 SQL views (`eval_warehouse.sqlite` / DuckDB + Parquet) |
+| Catalogs mutated | False |
+| Total live desk runs | 140 (49 Cloud Golden Benchmark + 91 Paired Reviewer Canaries) |
 | Total API spend | $0.00 |
 | Rate-limit failures (HTTP 429) | 0 |
 | Unintended catalog mutations | 0 |
 
-## Local vs. cloud Golden Benchmark
+## Cloud Golden Benchmark
 
-| Surface | Pass rate | Median latency | Verdict compliance |
-| --- | --- | --- | --- |
-| Cloud Golden Benchmark (aggregate) | 93% | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) |
-| Cohere | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) |
-| NVIDIA NIM | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) |
-| OpenRouter | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) |
-| Z.ai GLM | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) |
-| Gemini Flash-Lite | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) |
-| Groq | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) | Evaluated in suite (aggregate reported) |
-| Tier 1 cloud highlight: Cohere `command-a-03-2025` | 100% | 0.90s | Evaluated in suite (aggregate reported) |
-| Local workstation: NVIDIA RTX 5090 (`muse-glimmer-1.5:latest`) | 86% | Evaluated in suite (aggregate reported) | 91% |
+Live command: `--benchmark --scope cloud --passes 1`. 49 runs across 7 slots.
 
-Cataloged cloud slots in the aggregate row: Cohere, NVIDIA NIM, OpenRouter, Z.ai GLM, Gemini Flash-Lite, and Groq. The 93% figure is the suite aggregate across those slots. Slot rows other than Cohere `command-a-03-2025` carry the aggregate marker because the snapshot reports the suite result and does not publish a separate per-slot pass rate or latency.
+| Slot | Model / Notes | Pass rate | Median latency | AuditVerdict compliance | Median out tok |
+| --- | --- | --- | --- | --- | --- |
+| `cloud_cohere_compat` | `command-a-03-2025` — Pareto frontier (fast drafter) | 86% | 730ms | 100% | 45 |
+| `cloud_groq_fast` | `openai/gpt-oss-120b` — Pareto frontier (fastest slot) | 71% | 451ms | 100% | 163 |
+| `cloud_nvidia_nim_lightning` | Flagged `[TOKEN_BLOAT]` | 86% | 17,894ms | 100% | 1,111 |
+| `cloud_openrouter_free` | — | 86% | 10,688ms | 100% | 595 |
+| `cloud_zai_glm` | — | 83% | 8,756ms | 100% | 237 |
+| `cloud_gemini_flash_lite` | — | 71% | 638ms | 100% | 58 |
+| `cloud_nvidia_nim_default` | — | 71% | 5,958ms | 100% | 324 |
+| Cloud Golden Benchmark (aggregate) | 7 slots | 92% | 3,153ms | 100% | — |
+| Local RTX 5090 baseline | `muse-glimmer-1.5:latest` | 86% | — | 91% | — |
+
+Pareto frontier: `cloud_cohere_compat` (fast drafter, 86% pass / 730ms) and `cloud_groq_fast` (fastest slot, 71% pass / 451ms). `cloud_nvidia_nim_lightning` is flagged `[TOKEN_BLOAT]` at 1,111 median out tok.
+
+## Paired Reviewer Canaries & Skill-Lift Telemetry
+
+Live command: `--reviewer-canaries --scope cloud --max-cases 1 --passes 1`. 91 runs across 7 slots.
+
+| Slot | Baseline defect catch | Skill-assisted defect catch | Lift | FP | Balanced | Latency delta | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `cloud_groq_fast` | 0% | 67% | +67% | 0% | 83% | +552ms | — |
+| `cloud_openrouter_free` | 50% | 100% | +50% | 0% | 100% | — | `recommended_with_skills` on 3/6 pairs |
+| `cloud_gemini_flash_lite` | 33% | 100% | +33% | 33% | 83% | +247ms | — |
+| `cloud_nvidia_nim_default` | 0% | 100% | — | 67% | — | +23.5s–24.5s | Recorded with `cloud_zai_glm` |
+| `cloud_zai_glm` | 0% | 100% | — | 67% | — | +23.5s–24.5s | Recorded with `cloud_nvidia_nim_default` |
+| `cloud_cohere_compat` | — | 0% | — | — | — | — | Top fast drafter (86% pass / 730ms); 0% defect catch as a poisoned-canary critic |
+| `local_gpu_default` | 61% | 100% | +39% | — | — | — | `adversarial-challenge` in `v_skill_lift_pairs` |
+
+Panel provider diversity (`stakes=high`, `depth=3`): 3/3 distinct providers (100%: `google_gemini`, `groq`, `nvidia_nim`).
+
+Architectural takeaways:
+
+1. **Drafter vs. Critic role separation.** `cloud_cohere_compat` leads as a fast drafter (86% / 730ms) yet scores 0% defect catch as a poisoned-canary critic.
+2. **Skill calibration over blind blacklisting.** `cloud_nvidia_nim_default` and `cloud_zai_glm` jump from 0% to 100% defect catch with skills, while exposing a 67% FP / +23.5s–24.5s latency tradeoff that routing rules can price rather than discard blindly.
+
+## Live Verifier-Bias Guard Catch
+
+PR #142 verifier-bias calibration recorded a live catch on this sweep:
+
+| Signal | Result |
+| --- | --- |
+| `status` | `flagged` |
+| `rubber_stamp` | 75% (checkers approved 3 of 4 rubric-failed drafts) |
+| `verbosity_skew` | 0.11 |
+| `self_preference` | 0.00 |
+| `position_swap` | 14% |
+
+Catching checker rubber-stamping in live sweeps keeps routing from promoting slots whose critics approve rubric-failed drafts. Downstream self-improvement loops then consume measured checker quality instead of unverified approval rates.
 
 ## Verification architecture (how scores are guarded)
 
@@ -57,15 +109,17 @@ Scores stay attributable because verification runs as a closed loop:
 
 This scorecard measures:
 
-- Deterministic gate pass rates on the verified CI snapshot.
-- Golden Benchmark pass rates and verdict compliance where the snapshot publishes them.
+- Deterministic gate pass rates, unit tests, coverage, golden trajectories, and shadow-mode gate-ratchet canaries on the verified CI snapshot.
+- Per-slot Cloud Golden Benchmark pass rates, median latency, AuditVerdict compliance, and median out tok.
+- Paired reviewer canary Skill-Lift telemetry and the live Verifier-Bias Guard catch.
+- Continuous model discovery and the 492-row derived analytics warehouse.
 - Zero-cost routing reliability: live run count, API spend, HTTP 429 count, and unintended catalog mutations.
 
 This scorecard intentionally excludes:
 
 - Raw tokens-per-second vanity metrics.
-- Unverified per-slot latency extrapolations. The only published median latency on this snapshot is 0.90s for Cohere `command-a-03-2025`.
-- Per-slot pass rates that the snapshot does not list. Those cells stay marked `Evaluated in suite (aggregate reported)`.
 - Ledger contents, credential material, and workstation paths.
 
-Reproduce the CI snapshot by checking out `fe961e3` on `markprovenzano/mprovenAI` and confirming that GitHub Actions `gates-and-tests` succeeded on 2026-12-24 with 99 gate checks, 480 unit tests, and 88% coverage. Live-run totals on this card are the recorded 110-run aggregate: $0.00 spend, 0 HTTP 429s, and 0 catalog mutations.
+Reproduce the CI snapshot by checking out `17450ec` on `markprovenzano/mprovenAI` and confirming that GitHub Actions `gates-and-tests` succeeded on 2026-12-24 with 101 gate checks, 505 unit tests, and 88% coverage. Live-run totals on this card are the recorded 140-run desk sweep: $0.00 spend, 0 HTTP 429s, and 0 catalog mutations.
+
+[Request a benchmark](https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml)

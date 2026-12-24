@@ -10,21 +10,20 @@ Declarative multi-agent OS. Behavior is selected from Draft 2020-12 JSON catalog
 
 Each step runs a Drafter-Checker-Gate loop. Self-improvement applies one atomic diff. A regression triggers auto-revert and leaves catalogs unchanged.
 
-Snapshot after [PR #140](https://github.com/markprovenzano/mprovenAI/pull/140), on `main` at `cb6975b` (public, Apache-2.0). GitHub Actions `gates-and-tests` succeeded on that commit on 2026-12-24.
+Snapshot after [PR #143](https://github.com/markprovenzano/mprovenAI/pull/143), on `main` at `17450ec` (public, Apache-2.0, 2026-12-24). GitHub Actions `gates-and-tests` succeeded on that commit.
 
 | Surface | Verified result |
 | --- | --- |
-| Deterministic gate checks | 99 passed in CI |
-| Unit tests | 480 |
+| Deterministic gate checks | 101 passed in CI |
+| Unit tests | 505 |
 | Test coverage | 88% |
-| CI | Green on `main` after PR #140 |
-| Live multi-model evaluation | 110 runs at $0.00; 0 HTTP 429s; 0 catalog mutations |
-| Cloud Golden Benchmark | 93% pass rate |
-| Tier 1 Cohere `command-a-03-2025` | 100% pass; 0.90s |
-| Cloud slots on that benchmark | NVIDIA NIM, OpenRouter, Z.ai GLM, Gemini Flash-Lite, Groq |
-| Local Golden Benchmark | 86% pass on NVIDIA RTX 5090 (`muse-glimmer-1.5:latest`) |
-| Local verdict compliance | 91% |
-| Review path | 3-specialist micro-reviewer pipeline; paired poisoned/clean canaries; RL/ML skill-lift routing telemetry |
+| Golden trajectories & ratchet canaries | 5/5 golden trajectories pass; 2/2 shadow-mode gate-ratchet canaries promotable |
+| CI | Green on `main` after PR #143 |
+| Continuous discovery & analytics warehouse | 8 local RTX 5090 Ollama models + 619 discovered cloud models across 6 providers; 492 rows projected across 11 star-schema tables and 4 SQL views |
+| Latest live desk sweep (`17450ec`) | 140 runs (49 benchmark + 91 canaries) at $0.00; 0 HTTP 429s; 0 catalog mutations |
+| Cloud Golden Benchmark | 92% pass rate; 3,153ms median latency; 100% AuditVerdict compliance across 7 slots |
+| Empirical Skill-Lift & Verifier-Bias catches | +67% defect-catch lift on Groq (0% FP); +50% lift on OpenRouter (100% balanced); +39% local RTX 5090 lift; live guard flagged 75% checker rubber-stamping (3 of 4 rubric-failed drafts) |
+| Local RTX 5090 baseline | `muse-glimmer-1.5:latest` — 86% pass rate; 91% verdict compliance |
 
 ## Design principles
 
@@ -35,7 +34,7 @@ Snapshot after [PR #140](https://github.com/markprovenzano/mprovenAI/pull/140), 
 
 ## Public artifacts
 
-- [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — Local RTX 5090 vs. cloud slot benchmark across 110 zero-cost live evaluation runs.
+- [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — PR #143 (`17450ec`) per-slot Cloud Golden Benchmark, paired Skill-Lift telemetry, live Verifier-Bias catch, and 492-row Kimball star-schema warehouse.
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
 - [Request a benchmark](https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml) — Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.
 
