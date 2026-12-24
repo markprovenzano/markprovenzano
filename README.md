@@ -10,14 +10,14 @@ Declarative multi-agent OS. Behavior is selected from Draft 2020-12 JSON catalog
 
 Each step runs a Drafter-Checker-Gate loop. Self-improvement applies one atomic diff. A regression triggers auto-revert and leaves catalogs unchanged.
 
-Snapshot after [PR #138](https://github.com/markprovenzano/mprovenAI/pull/138), on `main` at `c647f56`. GitHub Actions `gates-and-tests` succeeded on that commit on 2026-12-21.
+Snapshot after [PR #139](https://github.com/markprovenzano/mprovenAI/pull/139), on `main` at `fe961e3`. GitHub Actions `gates-and-tests` succeeded on that commit on 2026-12-24.
 
 | Surface | Verified result |
 | --- | --- |
-| Deterministic gate checks | 98 passed in CI |
-| Unit tests | 473 |
+| Deterministic gate checks | 99 passed in CI |
+| Unit tests | 480 |
 | Test coverage | 88% |
-| CI | Green on `main` after PR #138 |
+| CI | Green on `main` after PR #139 |
 | Live multi-model evaluation | 110 runs at $0.00; 0 HTTP 429s; 0 catalog mutations |
 | Cloud Golden Benchmark | 93% pass rate |
 | Tier 1 Cohere `command-a-03-2025` | 100% pass; 0.90s |
@@ -32,6 +32,11 @@ Snapshot after [PR #138](https://github.com/markprovenzano/mprovenAI/pull/138), 
 - **Deterministic gates before LLM calls.** Schema, boundary, secret, and claim checks run before a model is invoked. A failed gate stops the step.
 - **Local RTX 5090 and multi-cloud routing.** Local inference on an NVIDIA RTX 5090 workstation runs beside cataloged cloud slots, including Cohere, NVIDIA NIM, OpenRouter, Z.ai GLM, Gemini Flash-Lite, and Groq.
 - **Empirical RL/ML telemetry.** Trajectories record routing outcomes, defect catch rate, false-positive rate, rubber-stamp rate, and skill lift. Skill bindings follow measured lift from paired canaries.
+
+## Public artifacts
+
+- [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — Local RTX 5090 vs. cloud slot benchmark across 110 zero-cost live evaluation runs.
+- [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
 
 ## Current focus
 
