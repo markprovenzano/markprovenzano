@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: mprovenAI
+    url: https://github.com/markprovenzano/mprovenAI
+    about: Source code, Draft 2020-12 catalogs, and CI gates (Apache-2.0).
+  - name: X @markprovenzano8
+    url: https://x.com/markprovenzano8
+    about: Compact scorecards and build notes.

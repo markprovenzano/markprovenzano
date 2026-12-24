@@ -10,14 +10,14 @@ Declarative multi-agent OS. Behavior is selected from Draft 2020-12 JSON catalog
 
 Each step runs a Drafter-Checker-Gate loop. Self-improvement applies one atomic diff. A regression triggers auto-revert and leaves catalogs unchanged.
 
-Snapshot after [PR #139](https://github.com/markprovenzano/mprovenAI/pull/139), on `main` at `fe961e3`. GitHub Actions `gates-and-tests` succeeded on that commit on 2026-12-24.
+Snapshot after [PR #140](https://github.com/markprovenzano/mprovenAI/pull/140), on `main` at `cb6975b` (public, Apache-2.0). GitHub Actions `gates-and-tests` succeeded on that commit on 2026-12-24.
 
 | Surface | Verified result |
 | --- | --- |
 | Deterministic gate checks | 99 passed in CI |
 | Unit tests | 480 |
 | Test coverage | 88% |
-| CI | Green on `main` after PR #139 |
+| CI | Green on `main` after PR #140 |
 | Live multi-model evaluation | 110 runs at $0.00; 0 HTTP 429s; 0 catalog mutations |
 | Cloud Golden Benchmark | 93% pass rate |
 | Tier 1 Cohere `command-a-03-2025` | 100% pass; 0.90s |
@@ -37,6 +37,7 @@ Snapshot after [PR #139](https://github.com/markprovenzano/mprovenAI/pull/139), 
 
 - [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — Local RTX 5090 vs. cloud slot benchmark across 110 zero-cost live evaluation runs.
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
+- [Request a benchmark](https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml) — Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.
 
 ## Current focus
 

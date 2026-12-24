@@ -1,0 +1,45 @@
+name: Request a Benchmark
+description: Request a local RTX 5090 or cloud model slot evaluation against mprovenAI deterministic gates.
+title: "[Benchmark]: "
+labels: ["benchmark-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Requested models or prompt contracts are evaluated against `mprovenAI` deterministic gates and the Golden Benchmark. Zero-cost and low-cost tiers are prioritized.
+  - type: input
+    id: target_model
+    attributes:
+      label: Target model
+      description: Model ID and provider/runtime (e.g., Ollama tag, Cohere, NVIDIA NIM, OpenRouter, Groq, Gemini).
+      placeholder: "Ollama tag, Cohere, NVIDIA NIM, OpenRouter, Groq, or Gemini model ID"
+    validations:
+      required: true
+  - type: dropdown
+    id: evaluation_surface
+    attributes:
+      label: Evaluation surface
+      description: Select the surface for this deterministic gate evaluation.
+      options:
+        - Cloud API slot
+        - Local GPU (RTX 5090 / Ollama)
+        - Head-to-head (Local vs. Cloud)
+        - Skill or Prompt Contract
+    validations:
+      required: true
+  - type: textarea
+    id: workload_and_gates
+    attributes:
+      label: Workload and gates
+      description: Task type, schema/gate constraints, or failure mode you want tested.
+      placeholder: Describe the task type, schema or gate constraints, and the failure mode to test.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Links to model card, quantization details, or specific latency/cost constraints.
+      placeholder: Optional model card URL, quantization details, or latency and cost constraints.
+    validations:
+      required: false
