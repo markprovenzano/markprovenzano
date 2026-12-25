@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mark Provenzano — mprovenAI</title>
+  <meta name="description" content="Mark Provenzano builds mprovenAI, an Apache-2.0 deterministic multi-agent OS. Verified snapshot 17450ec / PR #143.">
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --ink: #1b1a17;
+      --muted: #4a4740;
+      --card: #fffdf8;
+      --line: #d7d0c3;
+      --accent: #0f5c4c;
+      --accent-ink: #ffffff;
+      --chip: #e7efe9;
+      --shadow: 0 10px 30px rgba(27, 26, 23, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    .btn:focus-visible {
+      outline: 3px solid #c9842a;
+      outline-offset: 3px;
+    }
+
+    .wrap {
+      width: min(1080px, calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    header.hero {
+      padding: 3.5rem 0 2.5rem;
+    }
+
+    .kicker {
+      margin: 0 0 0.75rem;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .lede {
+      margin: 0 0 1.5rem;
+      max-width: 46rem;
+      color: var(--muted);
+      font-size: 1.15rem;
+    }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.05rem;
+      border: 2px solid var(--accent);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    section { padding: 1.5rem 0 2.25rem; }
+
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.45rem;
+    }
+
+    .note {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .cards,
+    .flow,
+    .artifacts {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .cards { grid-template-columns: repeat(4, 1fr); }
+    .flow { grid-template-columns: repeat(4, 1fr); }
+    .artifacts { grid-template-columns: repeat(2, 1fr); }
+
+    .card,
+    .step,
+    .artifact {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 1.1rem 1.15rem;
+    }
+
+    .card strong,
+    .step strong {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 1.05rem;
+    }
+
+    .card span,
+    .step span,
+    .artifact p {
+      color: var(--muted);
+    }
+
+    .step-num {
+      display: inline-block;
+      margin-bottom: 0.55rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .artifact h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    .artifact a {
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    footer {
+      padding: 2rem 0 2.5rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem 1.15rem;
+      margin-bottom: 0.85rem;
+    }
+
+    footer a { font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 900px) {
+      .cards,
+      .flow { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      header.hero { padding-top: 2.25rem; }
+      .cards,
+      .flow,
+      .artifacts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="kicker">Systems architect</p>
+      <h1>Mark Provenzano — building mprovenAI</h1>
+      <p class="lede">
+        mprovenAI is an Apache-2.0 deterministic multi-agent OS.
+        It measures agent reliability with zero-token gates, paired canaries, and a derived eval warehouse, so models never grade their own homework.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/markprovenzano/mprovenAI">Explore mprovenAI on GitHub</a>
+        <a class="btn" href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/eval-sweep-scorecard.md">Read Eval Scorecard</a>
+        <a class="btn" href="https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml">Request a Benchmark</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="wrap">
+        <h2>Verified snapshot</h2>
+        <p class="note">Pinned to mprovenAI commit <code>17450ec</code> / PR #143. GitHub Actions <code>gates-and-tests</code> succeeded on that commit.</p>
+        <div class="cards">
+          <article class="card">
+            <strong>101 Deterministic Gates / 505 Tests</strong>
+            <span>CI snapshot with 88% coverage, 5/5 golden trajectories, and 2/2 ratchet canaries.</span>
+          </article>
+          <article class="card">
+            <strong>92% Cloud Golden Pass (100% AuditVerdict)</strong>
+            <span>49 runs across 7 slots; 3,153ms median latency.</span>
+          </article>
+          <article class="card">
+            <strong>+67% Groq Skill-Lift / 75% Rubber-Stamp Catch</strong>
+            <span>0% false positives on Groq; live guard caught 3 of 4 rubric-failed drafts.</span>
+          </article>
+          <article class="card">
+            <strong>$0.00 Spend / 140 Live Runs</strong>
+            <span>49 benchmark + 91 canaries; 0 HTTP 429s; 0 catalog mutations.</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>How it works</h2>
+        <div class="flow">
+          <article class="step">
+            <span class="step-num">Step 1</span>
+            <strong>JSON Catalogs</strong>
+            <span>Draft 2020-12 catalogs hold skills, models, routers, and gates in third normal form.</span>
+          </article>
+          <article class="step">
+            <span class="step-num">Step 2</span>
+            <strong>Drafter-Checker-Gate</strong>
+            <span>A drafter proposes, a checker inspects, and a gate decides whether the step may commit.</span>
+          </article>
+          <article class="step">
+            <span class="step-num">Step 3</span>
+            <strong>Zero-Token Gates + Auto-Revert</strong>
+            <span>Machine checks run before model calls. A regression reverts the atomic diff and leaves catalogs unchanged.</span>
+          </article>
+          <article class="step">
+            <span class="step-num">Step 4</span>
+            <strong>Derived SQLite Eval Warehouse</strong>
+            <span>492 historical rows project into a Kimball star schema for inspectable skill-lift and behavior views.</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Featured artifacts</h2>
+        <div class="artifacts">
+          <article class="artifact">
+            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/eval-sweep-scorecard.md">Eval sweep scorecard</a></h3>
+            <p>Per-slot Cloud Golden Benchmark, paired skill-lift telemetry, live verifier-bias catch, and warehouse totals.</p>
+          </article>
+          <article class="artifact">
+            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/three-skill-starter-pack.md">Three-skill starter pack</a></h3>
+            <p>Sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.</p>
+          </article>
+          <article class="artifact">
+            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/verification-walkthrough.md">Verification walkthrough</a></h3>
+            <p>60-second reproducible verification guide and SQL/canary proof receipts for grant and credit review.</p>
+          </article>
+          <article class="artifact">
+            <h3><a href="https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml">Request a benchmark</a></h3>
+            <p>Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav>
+        <a href="https://github.com/markprovenzano">GitHub</a>
+        <a href="https://x.com/markprovenzano8">X @markprovenzano8</a>
+        <a href="https://www.linkedin.com/in/markprovenzano8">LinkedIn</a>
+        <a href="https://linktr.ee/mproven">Linktree</a>
+      </nav>
+      <p>All metrics on this page are pinned to mprovenAI commit <code>17450ec</code>.</p>
+    </div>
+  </footer>
+</body>
+</html>
