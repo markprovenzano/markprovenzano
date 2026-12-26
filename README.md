@@ -69,6 +69,7 @@ flowchart LR
 - [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — mprovenAI v0.1.0 (`587ff50` / `c4eac59`) executive summary for 1,366 verified runs, plus the historical PR #143 (`17450ec`) per-slot Cloud Golden Benchmark receipt.
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
 - [`artifacts/verification-walkthrough.md`](artifacts/verification-walkthrough.md) — 60-second reproducible verification guide & SQL/canary proof receipts.
+- [`artifacts/poisoned-canary-kit.md`](artifacts/poisoned-canary-kit.md) — Paired clean+poisoned canary kit, shadow-mode gate-ratchet promotion criteria, and verifier-bias metrics.
 - [Request a benchmark](https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml) — Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.
 - [GitHub Pages](https://markprovenzano.github.io/markprovenzano/) — Portfolio landing page with the live v0.1.0 snapshot, architecture flow, and artifact links.
 
