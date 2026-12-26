@@ -209,23 +209,23 @@
       <div class="wrap">
         <h2>Verified snapshot</h2>
 <!-- AUTO-SYNC:CARDS:START -->
-        <p class="note">CI and catalog metrics from live mprovenAI <code>main</code> at <code>587ff50</code> (Apache-2.0). Snapshot generated from <code>8d73914</code> / PR #153. Eval scorecard pinned to <code>17450ec</code> / PR #143 because upstream verified_runs_total is 0.</p>
+        <p class="note">CI, catalog, and verified eval metrics from live mprovenAI <code>main</code> at <code>c4eac59</code> (Apache-2.0). Snapshot generated from <code>587ff50</code> / PR #155 with 1366 verified runs.</p>
         <div class="cards">
           <article class="card">
-            <strong>43 Active Gates / 590 Tests</strong>
+            <strong>43 Active Gates / 596 Tests</strong>
             <span>Live CI with 88% coverage, 5/5 golden trajectories, and 2/2 ratchet canaries. Catalog: 54 gates, 23 skills, 34 tools, 23 models, 10 roles.</span>
           </article>
           <article class="card">
-            <strong>92% Cloud Golden Pass (100% AuditVerdict)</strong>
-            <span>49 runs across 7 slots; 3,153ms median latency.</span>
+            <strong>76.2% Cloud Golden Pass (85.8% AuditVerdict)</strong>
+            <span>1366 runs across 7 slots; 10,146ms median latency.</span>
           </article>
           <article class="card">
-            <strong>+67% Groq Skill-Lift / 75% Rubber-Stamp Catch</strong>
-            <span>0% false positives on Groq; live guard caught 3 of 4 rubric-failed drafts.</span>
+            <strong>Skill-Lift / Verifier-Bias</strong>
+            <span>-33.3% on cloud_cohere_compat (n=5); 0% on cloud_cohere_compat[command-r-08-2024] (n=4); 0% on cloud_groq_fast (n=5); 0% on cloud_nvidia_nim_default (n=4); 0% on cloud_nvidia_nim_lightning (n=3); calibrated.</span>
           </article>
           <article class="card">
-            <strong>$0.00 Spend / 140 Live Runs</strong>
-            <span>49 benchmark + 91 canaries; 0 HTTP 429s; 0 catalog mutations.</span>
+            <strong>$0.00 Spend / 1366 Live Runs</strong>
+            <span>1366 verified runs; 46 HTTP 429s; 0 catalog mutations.</span>
           </article>
         </div>
 <!-- AUTO-SYNC:CARDS:END -->
@@ -294,7 +294,7 @@
         <a href="https://linktr.ee/mproven">Linktree</a>
       </nav>
 <!-- AUTO-SYNC:FOOTER:START -->
-      <p>CI and catalog metrics reflect live mprovenAI <code>main</code> at <code>587ff50</code>. Verified eval metrics remain pinned to commit <code>17450ec</code> / PR #143 until a fresh desk sweep snapshot is exported.</p>
+      <p>CI, catalog, and verified eval metrics reflect live mprovenAI <code>main</code> at <code>c4eac59</code> from snapshot <code>587ff50</code>.</p>
 <!-- AUTO-SYNC:FOOTER:END -->
     </div>
   </footer>
