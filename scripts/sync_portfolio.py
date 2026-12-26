@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import html
 import json
 import os
 import re
@@ -197,6 +198,63 @@ def format_latency_ms(value: Any) -> str:
     return format_int(as_int(round(as_float(value, "median_latency_ms")), "median_latency_ms"))
 
 
+def html_text(value: Any) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def format_signed_lift_pct(value: Any) -> str:
+    number = as_float(value, "skill_lift_delta")
+    if abs(number) <= 1.0:
+        number *= 100.0
+    pct = format_pct_number(number, "skill_lift_delta")
+    if number > 0:
+        return f"+{pct}%"
+    return f"{pct}%"
+
+
+def format_skill_lift_entry(item: Any) -> str:
+    if item is None:
+        return ""
+    if isinstance(item, str):
+        return item.strip()
+    if isinstance(item, dict):
+        slot_id = str(item.get("slot_id") or "").strip()
+        delta = item.get("skill_lift_delta")
+        skill_ids = item.get("skill_ids") or []
+        pair_count = item.get("matched_pair_count")
+        head_parts: list[str] = []
+        if delta is not None:
+            head_parts.append(format_signed_lift_pct(delta))
+        if slot_id:
+            head_parts.append(f"on {slot_id}")
+        text = " ".join(head_parts)
+        extras: list[str] = []
+        if isinstance(skill_ids, list):
+            ids = [str(skill_id).strip() for skill_id in skill_ids if str(skill_id).strip()]
+            if ids:
+                extras.append(", ".join(ids))
+        elif str(skill_ids).strip():
+            extras.append(str(skill_ids).strip())
+        if pair_count is not None:
+            extras.append(f"n={as_int(pair_count, 'matched_pair_count')}")
+        if extras:
+            suffix = f"({'; '.join(extras)})"
+            text = f"{text} {suffix}".strip()
+        return text
+    return str(item).strip()
+
+
+def format_skill_lift_highlights(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        parts = [format_skill_lift_entry(item) for item in value]
+        return "; ".join(part for part in parts if part)
+    return format_skill_lift_entry(value)
+
+
 def join_highlights(value: Any) -> str:
     if value is None:
         return ""
@@ -280,7 +338,7 @@ def merge_eval(snapshot: dict[str, Any], baseline: dict[str, Any]) -> dict[str, 
         "verified_runs_total",
     )
     if verified_runs_total > 0:
-        skill_lift = join_highlights(summary.get("top_skill_lift_highlights"))
+        skill_lift = format_skill_lift_highlights(summary.get("top_skill_lift_highlights"))
         bias_findings = join_highlights(summary.get("verifier_bias_findings"))
         bias_status = str(summary.get("verifier_bias_status") or "").strip()
         if bias_findings:
@@ -568,68 +626,73 @@ def render_readme_block(metrics: dict[str, Any]) -> str:
 
 def render_cards_block(metrics: dict[str, Any]) -> str:
     ev = metrics["eval"]
+    branch = html_text(metrics["default_branch"])
+    head_sha = html_text(metrics["head_sha"])
+    license_spdx = html_text(metrics["license_spdx"])
+    snapshot_sha = html_text(metrics["snapshot_sha"])
+    snapshot_pr = (
+        f" / PR #{html_text(metrics['snapshot_pr_number'])}"
+        if metrics["snapshot_pr_number"] is not None
+        else ""
+    )
     if ev["source"] == "baseline":
         note = (
-            f"CI and catalog metrics from live mprovenAI <code>{metrics['default_branch']}</code> "
-            f"at <code>{metrics['head_sha']}</code> ({metrics['license_spdx']}). "
-            f"Snapshot generated from <code>{metrics['snapshot_sha']}</code>"
-            + (
-                f" / PR #{metrics['snapshot_pr_number']}"
-                if metrics["snapshot_pr_number"] is not None
-                else ""
-            )
-            + f". Eval scorecard pinned to <code>{ev['source_commit_sha']}</code> / "
-            f"PR #{ev['source_pr_number']} because upstream verified_runs_total is 0."
+            f"CI and catalog metrics from live mprovenAI <code>{branch}</code> "
+            f"at <code>{head_sha}</code> ({license_spdx}). "
+            f"Snapshot generated from <code>{snapshot_sha}</code>"
+            + snapshot_pr
+            + f". Eval scorecard pinned to <code>{html_text(ev['source_commit_sha'])}</code> / "
+            f"PR #{html_text(ev['source_pr_number'])} because upstream verified_runs_total is 0."
         )
     else:
         note = (
             f"CI, catalog, and verified eval metrics from live mprovenAI "
-            f"<code>{metrics['default_branch']}</code> at <code>{metrics['head_sha']}</code> "
-            f"({metrics['license_spdx']}). Snapshot generated from "
-            f"<code>{metrics['snapshot_sha']}</code>"
-            + (
-                f" / PR #{metrics['snapshot_pr_number']}"
-                if metrics["snapshot_pr_number"] is not None
-                else ""
-            )
-            + f" with {ev['verified_runs_total']} verified runs."
+            f"<code>{branch}</code> at <code>{head_sha}</code> "
+            f"({license_spdx}). Snapshot generated from "
+            f"<code>{snapshot_sha}</code>"
+            + snapshot_pr
+            + f" with {html_text(ev['verified_runs_total'])} verified runs."
         )
 
-    spend = format_spend(ev["api_spend_usd"])
+    spend = html_text(format_spend(ev["api_spend_usd"]))
     if ev["runs_breakdown_known"]:
         spend_span = (
-            f"{ev['benchmark_runs']} benchmark + {ev['canary_runs']} canaries; "
-            f"{ev['http_429_count']} HTTP 429s; "
+            f"{html_text(ev['benchmark_runs'])} benchmark + {html_text(ev['canary_runs'])} canaries; "
+            f"{html_text(ev['http_429_count'])} HTTP 429s; "
             f"{'0 catalog mutations' if not ev['catalogs_mutated'] else 'catalog mutations recorded'}."
         )
         lift_title = "+67% Groq Skill-Lift / 75% Rubber-Stamp Catch"
         lift_span = "0% false positives on Groq; live guard caught 3 of 4 rubric-failed drafts."
+        cloud_runs = html_text(ev["benchmark_runs"])
     else:
         spend_span = (
-            f"{ev['verified_runs_total']} verified runs; "
-            f"{ev['http_429_count']} HTTP 429s; "
+            f"{html_text(ev['verified_runs_total'])} verified runs; "
+            f"{html_text(ev['http_429_count'])} HTTP 429s; "
             f"{'0 catalog mutations' if not ev['catalogs_mutated'] else 'catalog mutations recorded'}."
         )
         lift_title = "Skill-Lift / Verifier-Bias"
-        lift_span = f"{ev['top_skill_lift_summary']}; {ev['verifier_bias_summary']}."
+        lift_span = (
+            f"{html_text(ev['top_skill_lift_summary'])}; {html_text(ev['verifier_bias_summary'])}."
+        )
+        cloud_runs = html_text(ev["verified_runs_total"])
 
     cards = f"""        <p class="note">{note}</p>
         <div class="cards">
           <article class="card">
-            <strong>{metrics['deterministic_gate_count']} Active Gates / {metrics['unit_test_count']} Tests</strong>
-            <span>Live CI with {metrics['coverage_pct']}% coverage, {metrics['golden_trajectories_passed']}/{metrics['golden_trajectories_total']} golden trajectories, and {metrics['gate_ratchet_promotable']}/{metrics['gate_ratchet_total']} ratchet canaries. Catalog: {metrics['catalog_gates']} gates, {metrics['catalog_skills']} skills, {metrics['catalog_tools']} tools, {metrics['catalog_models']} models, {metrics['catalog_roles']} roles.</span>
+            <strong>{html_text(metrics['deterministic_gate_count'])} Active Gates / {html_text(metrics['unit_test_count'])} Tests</strong>
+            <span>Live CI with {html_text(metrics['coverage_pct'])}% coverage, {html_text(metrics['golden_trajectories_passed'])}/{html_text(metrics['golden_trajectories_total'])} golden trajectories, and {html_text(metrics['gate_ratchet_promotable'])}/{html_text(metrics['gate_ratchet_total'])} ratchet canaries. Catalog: {html_text(metrics['catalog_gates'])} gates, {html_text(metrics['catalog_skills'])} skills, {html_text(metrics['catalog_tools'])} tools, {html_text(metrics['catalog_models'])} models, {html_text(metrics['catalog_roles'])} roles.</span>
           </article>
           <article class="card">
-            <strong>{ev['cloud_pass_rate_pct']}% Cloud Golden Pass ({ev['audit_verdict_compliance_pct']}% AuditVerdict)</strong>
-            <span>{ev['benchmark_runs'] if ev['runs_breakdown_known'] else ev['verified_runs_total']} runs across {ev['cloud_slots_count']} slots; {format_latency_ms(ev['cloud_median_latency_ms'])}ms median latency.</span>
+            <strong>{html_text(ev['cloud_pass_rate_pct'])}% Cloud Golden Pass ({html_text(ev['audit_verdict_compliance_pct'])}% AuditVerdict)</strong>
+            <span>{cloud_runs} runs across {html_text(ev['cloud_slots_count'])} slots; {html_text(format_latency_ms(ev['cloud_median_latency_ms']))}ms median latency.</span>
           </article>
           <article class="card">
-            <strong>{lift_title}</strong>
-            <span>{lift_span}</span>
+            <strong>{html_text(lift_title)}</strong>
+            <span>{html_text(lift_span) if ev['runs_breakdown_known'] else lift_span}</span>
           </article>
           <article class="card">
-            <strong>{spend} Spend / {ev['verified_runs_total']} Live Runs</strong>
-            <span>{spend_span}</span>
+            <strong>{spend} Spend / {html_text(ev['verified_runs_total'])} Live Runs</strong>
+            <span>{html_text(spend_span)}</span>
           </article>
         </div>"""
     return cards + "\n"
@@ -637,18 +700,20 @@ def render_cards_block(metrics: dict[str, Any]) -> str:
 
 def render_footer_block(metrics: dict[str, Any]) -> str:
     ev = metrics["eval"]
+    branch = html_text(metrics["default_branch"])
+    head_sha = html_text(metrics["head_sha"])
     if ev["source"] == "baseline":
         line = (
-            f"CI and catalog metrics reflect live mprovenAI <code>{metrics['default_branch']}</code> "
-            f"at <code>{metrics['head_sha']}</code>. Verified eval metrics remain pinned to commit "
-            f"<code>{ev['source_commit_sha']}</code> / PR #{ev['source_pr_number']} until a fresh "
+            f"CI and catalog metrics reflect live mprovenAI <code>{branch}</code> "
+            f"at <code>{head_sha}</code>. Verified eval metrics remain pinned to commit "
+            f"<code>{html_text(ev['source_commit_sha'])}</code> / PR #{html_text(ev['source_pr_number'])} until a fresh "
             f"desk sweep snapshot is exported."
         )
     else:
         line = (
             f"CI, catalog, and verified eval metrics reflect live mprovenAI "
-            f"<code>{metrics['default_branch']}</code> at <code>{metrics['head_sha']}</code> "
-            f"from snapshot <code>{metrics['snapshot_sha']}</code>."
+            f"<code>{branch}</code> at <code>{head_sha}</code> "
+            f"from snapshot <code>{html_text(metrics['snapshot_sha'])}</code>."
         )
     return f"      <p>{line}</p>\n"
 

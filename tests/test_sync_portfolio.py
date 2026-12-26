@@ -131,7 +131,15 @@ def promoted_eval_snapshot() -> dict:
         "local_pass_rate": 0.88,
         "median_latency_ms": 2800,
         "audit_verdict_compliance_rate": 1.0,
-        "top_skill_lift_highlights": ["+12% lift on fixture slot"],
+        "top_skill_lift_highlights": [
+            {
+                "slot_id": "cloud_groq_fast",
+                "skill_ids": ["structured-diff-review"],
+                "skill_lift_delta": 0.67,
+                "binding_status": "recommended_with_skills",
+                "matched_pair_count": 6,
+            }
+        ],
         "verifier_bias_status": "calibrated",
         "verifier_bias_findings": ["fixture guard held"],
     }
@@ -217,11 +225,17 @@ class SyncPortfolioTests(unittest.TestCase):
         self.assertIn("200 verified runs", readme)
         self.assertIn("95% pass rate", readme)
         self.assertIn("2,800ms median latency", readme)
-        self.assertIn("+12% lift on fixture slot", readme)
+        expected_lift = "+67% on cloud_groq_fast (structured-diff-review; n=6)"
+        self.assertIn(expected_lift, readme)
+        self.assertIn(expected_lift, html)
         self.assertIn("fixture guard held", readme)
         self.assertIn("promoted from the live upstream snapshot", readme)
         self.assertIn("abc1234", readme)
         self.assertNotIn("verified_runs_total` is 0", readme)
+        self.assertNotIn("{", readme)
+        self.assertNotIn("{", html)
+        self.assertNotIn("'slot_id'", readme)
+        self.assertNotIn("'slot_id'", html)
         self.assertIn("200 Live Runs", html)
         self.assertIn("95% Cloud Golden Pass", html)
         self.assertIn("590", readme)
