@@ -19,7 +19,7 @@ Declarative multi-agent OS. Behavior is selected from Draft 2020-12 JSON catalog
 Each step runs a Drafter-Checker-Gate loop. Self-improvement applies one atomic diff. A regression triggers auto-revert and leaves catalogs unchanged.
 
 <!-- AUTO-SYNC:SNAPSHOT:START -->
-Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano/mprovenAI) `main` at `c4eac59` (public, Apache-2.0, 2026-12-26, release `v0.1.0`). Snapshot schema `1.0.0` generated at `2026-12-26T06:19:34Z` from commit `587ff50` / PR #155.
+Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano/mprovenAI) `main` at `fd1e38b` (public, Apache-2.0, 2026-12-26, release `v0.1.0`). Snapshot schema `1.0.0` generated at `2026-12-26T06:19:34Z` from commit `587ff50` / PR #155.
 
 | Surface | Verified result |
 | --- | --- |
@@ -27,7 +27,7 @@ Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano
 | Unit tests | 596 |
 | Test coverage | 88% |
 | Golden trajectories & ratchet canaries | 5/5 golden trajectories pass; 2/2 shadow-mode gate-ratchet canaries promotable |
-| CI | Live `main` HEAD `c4eac59` on 2026-12-26 |
+| CI | Live `main` HEAD `fd1e38b` on 2026-12-26 |
 | Catalog footprint | 54 gates, 23 skills, 34 tools, 23 models, 10 roles, 5 input formats, 7 output formats |
 | Continuous discovery & analytics warehouse | 1,366 verified runs projected in the derived eval warehouse |
 | Latest live desk sweep (`587ff50`) | 1,366 verified runs at $0.00; 46 HTTP 429s; 0 catalog mutations |
@@ -35,7 +35,7 @@ Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano
 | Empirical Skill-Lift & Verifier-Bias catches | Verifier bias status: calibrated (0 open findings); paired clean+poisoned canary sweeps active (skill-lift calibration in progress). |
 | Local RTX 5090 baseline | `muse-glimmer-1.5:latest` — 77.8% local pass rate; 85.8% overall AuditVerdict compliance |
 
-Eval provenance is promoted from the live upstream snapshot `587ff50` / PR #155 with 1,366 verified runs. CI, catalog, license, and `main` HEAD metrics reflect live `mprovenAI` `main` at `c4eac59` (snapshot `587ff50` / PR #155).
+Eval provenance is promoted from the live upstream snapshot `587ff50` / PR #155 with 1,366 verified runs. CI, catalog, license, and `main` HEAD metrics reflect live `mprovenAI` `main` at `fd1e38b` (snapshot `587ff50` / PR #155).
 <!-- AUTO-SYNC:SNAPSHOT:END -->
 
 ## Verification architecture
