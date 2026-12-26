@@ -286,6 +286,38 @@ class SyncPortfolioTests(unittest.TestCase):
         self.assertNotIn("91% verdict compliance", readme)
         self.assertNotIn("200 runs across 7 slots", html)
 
+    def test_auto_promotion_with_null_pr_number_renders_commit_sha_only(self) -> None:
+        snapshot = promoted_eval_snapshot()
+        snapshot["commit_sha"] = "2163583"
+        snapshot["pr_number"] = None
+        self._sync(snapshot)
+        readme = (self.repo / "README.md").read_text(encoding="utf-8")
+        html = (self.repo / "docs" / "index.html").read_text(encoding="utf-8")
+
+        self.assertIn("200 verified runs", readme)
+        self.assertIn("95% pass rate", readme)
+        self.assertIn("from commit `2163583`.", readme)
+        self.assertIn(
+            "Eval provenance is promoted from the live upstream snapshot `2163583` with 200 verified runs.",
+            readme,
+        )
+        self.assertIn("(snapshot `2163583`).", readme)
+        self.assertNotIn("PR #143", readme)
+        self.assertNotIn("PR #None", readme)
+        self.assertNotIn(" / PR #", readme)
+        self.assertNotIn("  ", readme)
+
+        self.assertIn("200 Live Runs", html)
+        self.assertIn("95% Cloud Golden Pass", html)
+        self.assertIn(
+            "Snapshot generated from <code>2163583</code> with 200 verified runs.",
+            html,
+        )
+        self.assertIn("from snapshot <code>2163583</code>.", html)
+        self.assertNotIn("PR #143", html)
+        self.assertNotIn("PR #None", html)
+        self.assertNotIn(" / PR #", html)
+
     def test_upstream_calibration_and_thousands_separators(self) -> None:
         self._sync(calibration_eval_snapshot())
         readme = (self.repo / "README.md").read_text(encoding="utf-8")

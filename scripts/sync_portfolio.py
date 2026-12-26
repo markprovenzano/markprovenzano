@@ -401,9 +401,10 @@ def merge_eval(snapshot: dict[str, Any], baseline: dict[str, Any]) -> dict[str, 
         return {
             "source": "upstream",
             "source_commit_sha": short_sha(str(snapshot.get("commit_sha") or baseline["source_commit_sha"])),
-            "source_pr_number": as_int(
-                snapshot.get("pr_number") or baseline["source_pr_number"],
-                "pr_number",
+            "source_pr_number": (
+                as_int(snapshot["pr_number"], "pr_number")
+                if snapshot.get("pr_number") is not None
+                else None
             ),
             "verified_runs_total": verified_runs_total,
             "benchmark_runs": baseline["benchmark_runs"],
