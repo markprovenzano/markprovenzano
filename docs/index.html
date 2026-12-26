@@ -106,6 +106,7 @@
 
     .cards,
     .flow,
+    .plain-steps,
     .artifacts {
       display: grid;
       gap: 1rem;
@@ -113,6 +114,7 @@
 
     .cards { grid-template-columns: repeat(4, 1fr); }
     .flow { grid-template-columns: repeat(4, 1fr); }
+    .plain-steps { grid-template-columns: repeat(3, 1fr); }
     .artifacts { grid-template-columns: repeat(2, 1fr); }
 
     .card,
@@ -183,6 +185,7 @@
       header.hero { padding-top: 2.25rem; }
       .cards,
       .flow,
+      .plain-steps,
       .artifacts { grid-template-columns: 1fr; }
     }
   </style>
@@ -205,6 +208,33 @@
   </header>
 
   <main>
+    <section>
+      <div class="wrap">
+        <h2>How it works in plain English</h2>
+        <p class="note">
+          Built so non-technical people can create and verify software safely without trusting a single AI blindly.
+          <a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/plain-english-overview.md">Read the 2-minute plain-English guide</a>.
+        </p>
+        <div class="plain-steps">
+          <article class="step">
+            <span class="step-num">1. Describe the goal</span>
+            <strong>Start in everyday language</strong>
+            <span>Explain what you want built in plain English instead of writing code or juggling prompts.</span>
+          </article>
+          <article class="step">
+            <span class="step-num">2. Two-AI cross-check</span>
+            <strong>Independent second opinion</strong>
+            <span>One AI drafts the work while a separate AI from a different provider checks it for mistakes.</span>
+          </article>
+          <article class="step">
+            <span class="step-num">3. Safety checks + auto-undo</span>
+            <strong>Guardrails with human approval</strong>
+            <span>Automated checks verify every change, undo regressions automatically, and wait for your approval to save.</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section>
       <div class="wrap">
         <h2>Verified snapshot</h2>
@@ -264,6 +294,10 @@
       <div class="wrap">
         <h2>Featured artifacts</h2>
         <div class="artifacts">
+          <article class="artifact">
+            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/plain-english-overview.md">Plain-English overview</a></h3>
+            <p>2-minute non-technical guide covering what mprovenAI is, how it works in 3 steps, and everyday term translations.</p>
+          </article>
           <article class="artifact">
             <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/eval-sweep-scorecard.md">Eval sweep scorecard</a></h3>
             <p>v0.1.0 executive summary for 1,366 verified runs, with the historical PR #143 per-slot receipt retained below.</p>
