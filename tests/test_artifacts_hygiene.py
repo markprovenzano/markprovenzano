@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Offline hygiene and link-integrity tests for public portfolio artifacts."""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "sync_portfolio",
+    ROOT / "scripts" / "sync_portfolio.py",
+)
+sync_portfolio = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(sync_portfolio)
+
+ARTIFACT_LINK_RE = re.compile(r"artifacts/[A-Za-z0-9._-]+\.md")
+RAW_TOKEN_PATTERNS = (
+    re.compile(r"\b" + "gh" + "p_[A-Za-z0-9]{10,}"),
+    re.compile(r"\b" + "github_" + "pat_[A-Za-z0-9_]{10,}"),
+    re.compile(r"\bBearer\s+[A-Za-z0-9._-]{20,}"),
+)
+
+
+def extra_forbidden_substrings() -> tuple[str, ...]:
+    """Construct additional forbidden substrings without storing literals."""
+    return (
+        "C:" + "\\" + "Users",
+        "C:" + "\\" + "dev",
+        "docs.google" + ".com",
+        "drive.google" + ".com",
+        "PR #None",
+    )
+
+
+def synthetic_bundle() -> dict:
+    return {
+        "snapshot": {
+            "schema_version": "1.0.0",
+            "generated_at_utc": "2026-12-26T20:02:33Z",
+            "commit_sha": "2163583",
+            "pr_number": None,
+            "release_tag": "v0.1.0",
+            "ci_surface": {
+                "deterministic_gate_count": 43,
+                "unit_test_count": 625,
+                "coverage_pct": 88.0,
+                "golden_trajectories_passed": 7,
+                "golden_trajectories_total": 7,
+                "gate_ratchet_promotable": 2,
+                "gate_ratchet_total": 2,
+            },
+            "catalog_counts": {
+                "gates": 54,
+                "skills": 23,
+                "tools": 34,
+                "models": 24,
+                "roles": 10,
+                "input_formats": 5,
+                "output_formats": 7,
+            },
+            "verified_eval_summary": {
+                "verified_runs_total": 1366,
+                "api_spend_usd": 0.0,
+                "http_429_count": 46,
+                "catalogs_mutated": False,
+                "cloud_pass_rate": 0.7625,
+                "local_pass_rate": 0.7784,
+                "median_latency_ms": 10146,
+                "audit_verdict_compliance_rate": 0.8583,
+                "top_skill_lift_highlights": [],
+                "verifier_bias_status": "calibrated",
+                "verifier_bias_findings": [],
+            },
+        },
+        "repo": {
+            "license": {"spdx_id": "Apache-2.0"},
+            "pushed_at": "2026-12-26T20:05:00Z",
+            "default_branch": "main",
+        },
+        "head": {
+            "sha": "6e5eda8000000000000000000000000000000000",
+            "commit": {
+                "message": "Synthetic sync verification commit",
+                "committer": {"date": "2026-12-26T20:05:00Z"},
+            },
+        },
+        "release": {"tag_name": "v0.1.0"},
+    }
+
+
+class ArtifactHygieneTests(unittest.TestCase):
+    def test_all_artifacts_pass_sanitization_rules(self) -> None:
+        artifact_files = sorted((ROOT / "artifacts").glob("*.md"))
+        self.assertGreaterEqual(len(artifact_files), 4)
+        self.assertIn(ROOT / "artifacts" / "poisoned-canary-kit.md", artifact_files)
+
+        for path in artifact_files:
+            text = path.read_text(encoding="utf-8")
+            rel = path.relative_to(ROOT).as_posix()
+            sync_portfolio.assert_clean(text, rel)
+            for forbidden in extra_forbidden_substrings():
+                self.assertNotIn(forbidden, text, f"Forbidden substring found in {rel}")
+            for pattern in RAW_TOKEN_PATTERNS:
+                self.assertIsNone(pattern.search(text), f"Raw token pattern found in {rel}")
+
+    def test_readme_and_pages_artifact_links_resolve(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+
+        readme_links = set(ARTIFACT_LINK_RE.findall(readme))
+        pages_links = set(ARTIFACT_LINK_RE.findall(pages))
+
+        self.assertIn("artifacts/poisoned-canary-kit.md", readme_links)
+        self.assertIn("artifacts/poisoned-canary-kit.md", pages_links)
+
+        for rel in sorted(readme_links | pages_links):
+            target = ROOT / rel
+            self.assertTrue(target.is_file(), f"Broken artifact link: {rel}")
+
+    def test_sync_preserves_poisoned_canary_link_and_manual_sections(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            repo = Path(tmpdir)
+            (repo / "data").mkdir()
+            (repo / "docs").mkdir()
+            shutil.copy(
+                ROOT / "data" / "verified_eval_baseline.json",
+                repo / "data" / "verified_eval_baseline.json",
+            )
+            shutil.copy(ROOT / "README.md", repo / "README.md")
+            shutil.copy(ROOT / "docs" / "index.html", repo / "docs" / "index.html")
+
+            sync_portfolio.run_sync(repo, bundle=synthetic_bundle())
+
+            readme_after = (repo / "README.md").read_text(encoding="utf-8")
+            pages_after = (repo / "docs" / "index.html").read_text(encoding="utf-8")
+
+            self.assertIn("artifacts/poisoned-canary-kit.md", readme_after)
+            self.assertIn("## Public artifacts", readme_after)
+            self.assertIn("## Current focus", readme_after)
+            self.assertIn("artifacts/poisoned-canary-kit.md", pages_after)
+            self.assertIn("Poisoned canary kit", pages_after)
+            self.assertIn("<h2>Featured artifacts</h2>", pages_after)
+            self.assertNotIn("PR #None", readme_after)
+            self.assertNotIn("PR #None", pages_after)
+
+
+if __name__ == "__main__":
+    unittest.main()
