@@ -18,22 +18,25 @@ Declarative multi-agent OS. Behavior is selected from Draft 2020-12 JSON catalog
 
 Each step runs a Drafter-Checker-Gate loop. Self-improvement applies one atomic diff. A regression triggers auto-revert and leaves catalogs unchanged.
 
-Snapshot after [PR #143](https://github.com/markprovenzano/mprovenAI/pull/143), on `main` at `17450ec` (public, Apache-2.0, 2026-12-24). GitHub Actions `gates-and-tests` succeeded on that commit.
+<!-- AUTO-SYNC:SNAPSHOT:START -->
+Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano/mprovenAI) `main` at `587ff50` (public, Apache-2.0, 2026-12-26). Snapshot schema `1.0.0` generated at `2026-12-26T03:57:44Z` from commit `8d73914` / PR #153.
 
 | Surface | Verified result |
 | --- | --- |
-| Deterministic gate checks | 101 passed in CI |
-| Unit tests | 505 |
+| Deterministic gate checks | 43 active deterministic gates in CI; 54 cataloged gates |
+| Unit tests | 590 |
 | Test coverage | 88% |
 | Golden trajectories & ratchet canaries | 5/5 golden trajectories pass; 2/2 shadow-mode gate-ratchet canaries promotable |
-| CI | Green on `main` after PR #143 |
-| Continuous discovery & analytics warehouse | 8 local RTX 5090 Ollama models + 619 discovered cloud models across 6 providers; 492 rows projected across 11 star-schema tables and 4 SQL views |
+| CI | Live `main` HEAD `587ff50` on 2026-12-26 |
+| Catalog footprint | 54 gates, 23 skills, 34 tools, 23 models, 10 roles, 5 input formats, 7 output formats |
+| Continuous discovery & analytics warehouse | 492 rows projected in the derived eval warehouse |
 | Latest live desk sweep (`17450ec`) | 140 runs (49 benchmark + 91 canaries) at $0.00; 0 HTTP 429s; 0 catalog mutations |
 | Cloud Golden Benchmark | 92% pass rate; 3,153ms median latency; 100% AuditVerdict compliance across 7 slots |
 | Empirical Skill-Lift & Verifier-Bias catches | +67% defect-catch lift on Groq (0% FP); +50% lift on OpenRouter (100% balanced); +39% local RTX 5090 lift; live guard flagged 75% checker rubber-stamping (3 of 4 rubric-failed drafts) |
 | Local RTX 5090 baseline | `muse-glimmer-1.5:latest` — 86% pass rate; 91% verdict compliance |
 
-This scorecard is pinned to verified snapshot `17450ec` (PR #143), while `mprovenAI` `main` has since shipped PR #144-#150 (`d72d90e`: reward calibration, dev/prod outcome profiles, 429 cooldown isolation, and live VRAM cold-load tracking), with the next verified desk sweep refresh queued.
+Eval provenance is pinned to verified snapshot `17450ec` (PR #143) because upstream `verified_runs_total` is 0. CI, catalog, license, and `main` HEAD metrics reflect live `mprovenAI` `main` at `587ff50` (snapshot `8d73914` / PR #153). The next verified desk sweep refresh is queued.
+<!-- AUTO-SYNC:SNAPSHOT:END -->
 
 ## Verification architecture
 

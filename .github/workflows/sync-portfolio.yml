@@ -1,0 +1,54 @@
+name: Sync portfolio
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Sync portfolio from live mprovenAI
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/sync_portfolio.py
+
+      - name: Check for portfolio changes
+        id: diff
+        run: |
+          git status --porcelain
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update rolling portfolio sync PR
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/auto-sync-portfolio
+          title: "chore(portfolio): auto-sync mprovenAI snapshot"
+          commit-message: "chore(portfolio): auto-sync mprovenAI snapshot"
+          body: |
+            Automated portfolio sync from live mprovenAI snapshot data.
+            CI and catalog metrics follow live main. Verified eval metrics promote only when upstream verified_runs_total is greater than 0; otherwise the PR #143 baseline remains pinned.
+          delete-branch: true

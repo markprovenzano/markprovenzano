@@ -1,0 +1,20 @@
+{
+  "source_commit_sha": "17450ec",
+  "source_pr_number": 143,
+  "verified_runs_total": 140,
+  "benchmark_runs": 49,
+  "canary_runs": 91,
+  "api_spend_usd": 0.0,
+  "http_429_count": 0,
+  "catalogs_mutated": false,
+  "cloud_pass_rate_pct": 92,
+  "cloud_median_latency_ms": 3153,
+  "audit_verdict_compliance_pct": 100,
+  "cloud_slots_count": 7,
+  "local_baseline_model": "muse-glimmer-1.5:latest",
+  "local_pass_rate_pct": 86,
+  "local_verdict_compliance_pct": 91,
+  "warehouse_rows": 492,
+  "top_skill_lift_summary": "+67% defect-catch lift on Groq (0% FP); +50% lift on OpenRouter (100% balanced); +39% local RTX 5090 lift",
+  "verifier_bias_summary": "live guard flagged 75% checker rubber-stamping (3 of 4 rubric-failed drafts)"
+}
