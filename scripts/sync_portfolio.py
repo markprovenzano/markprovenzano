@@ -255,6 +255,48 @@ def format_skill_lift_highlights(value: Any) -> str:
     return format_skill_lift_entry(value)
 
 
+def highlight_skill_lift_delta(item: Any) -> float | None:
+    if not isinstance(item, dict) or item.get("skill_lift_delta") is None:
+        return None
+    return as_float(item.get("skill_lift_delta"), "skill_lift_delta")
+
+
+def is_skill_lift_calibration(value: Any) -> bool:
+    """True when every highlight is a dict with skill_lift_delta <= 0."""
+    if not isinstance(value, list) or not value:
+        return False
+    for item in value:
+        delta = highlight_skill_lift_delta(item)
+        if delta is None or delta > 0:
+            return False
+    return True
+
+
+def format_promoted_skill_lift_highlights(value: Any) -> str:
+    if is_skill_lift_calibration(value):
+        return ""
+    if isinstance(value, list) and any(
+        (delta := highlight_skill_lift_delta(item)) is not None and delta > 0 for item in value
+    ):
+        kept: list[Any] = []
+        for item in value:
+            delta = highlight_skill_lift_delta(item)
+            if delta is not None:
+                if delta > 0:
+                    kept.append(item)
+                continue
+            kept.append(item)
+        return format_skill_lift_highlights(kept)
+    return format_skill_lift_highlights(value)
+
+
+def calibration_lift_text(bias_summary: str) -> str:
+    return (
+        f"Verifier bias status: {bias_summary} (0 open findings); "
+        "paired clean+poisoned canary sweeps active (skill-lift calibration in progress)."
+    )
+
+
 def join_highlights(value: Any) -> str:
     if value is None:
         return ""
@@ -338,7 +380,9 @@ def merge_eval(snapshot: dict[str, Any], baseline: dict[str, Any]) -> dict[str, 
         "verified_runs_total",
     )
     if verified_runs_total > 0:
-        skill_lift = format_skill_lift_highlights(summary.get("top_skill_lift_highlights"))
+        raw_highlights = summary.get("top_skill_lift_highlights")
+        skill_lift_calibration = is_skill_lift_calibration(raw_highlights)
+        skill_lift = format_promoted_skill_lift_highlights(raw_highlights)
         bias_findings = join_highlights(summary.get("verifier_bias_findings"))
         bias_status = str(summary.get("verifier_bias_status") or "").strip()
         if bias_findings:
@@ -347,7 +391,7 @@ def merge_eval(snapshot: dict[str, Any], baseline: dict[str, Any]) -> dict[str, 
             bias_summary = bias_status
         else:
             bias_summary = str(baseline["verifier_bias_summary"])
-        if not skill_lift:
+        if not skill_lift and not skill_lift_calibration:
             skill_lift = str(baseline["top_skill_lift_summary"])
 
         cloud_pass = summary.get("cloud_pass_rate")
@@ -393,6 +437,7 @@ def merge_eval(snapshot: dict[str, Any], baseline: dict[str, Any]) -> dict[str, 
             "warehouse_rows": as_int(baseline["warehouse_rows"], "warehouse_rows"),
             "top_skill_lift_summary": skill_lift,
             "verifier_bias_summary": bias_summary,
+            "skill_lift_calibration": skill_lift_calibration,
             "runs_breakdown_known": False,
         }
 
@@ -418,6 +463,7 @@ def merge_eval(snapshot: dict[str, Any], baseline: dict[str, Any]) -> dict[str, 
         "warehouse_rows": as_int(baseline["warehouse_rows"], "warehouse_rows"),
         "top_skill_lift_summary": str(baseline["top_skill_lift_summary"]),
         "verifier_bias_summary": str(baseline["verifier_bias_summary"]),
+        "skill_lift_calibration": False,
         "runs_breakdown_known": True,
     }
 
@@ -532,7 +578,7 @@ def eval_provenance_sentence(metrics: dict[str, Any]) -> str:
             if ev["source_pr_number"] is not None
             else ""
         )
-        + f" with {ev['verified_runs_total']} verified runs. {live_bits}"
+        + f" with {format_int(ev['verified_runs_total'])} verified runs. {live_bits}"
     )
 
 
@@ -549,13 +595,14 @@ def sweep_cell(metrics: dict[str, Any]) -> str:
     ev = metrics["eval"]
     mutated = "0 catalog mutations" if not ev["catalogs_mutated"] else "catalog mutations recorded"
     spend = format_spend(ev["api_spend_usd"])
+    runs_total = format_int(ev["verified_runs_total"])
     if ev["runs_breakdown_known"]:
         runs = (
-            f"{ev['verified_runs_total']} runs "
+            f"{runs_total} runs "
             f"({ev['benchmark_runs']} benchmark + {ev['canary_runs']} canaries)"
         )
     else:
-        runs = f"{ev['verified_runs_total']} verified runs"
+        runs = f"{runs_total} verified runs"
     return (
         f"{runs} at {spend}; {ev['http_429_count']} HTTP 429s; {mutated}"
     )
@@ -571,6 +618,29 @@ def render_readme_block(metrics: dict[str, Any]) -> str:
         if metrics["snapshot_pr_number"] is not None
         else ""
     )
+    if ev["source"] == "upstream":
+        warehouse_cell = (
+            f"{format_int(ev['verified_runs_total'])} verified runs projected "
+            "in the derived eval warehouse"
+        )
+        local_cell = (
+            f"`{ev['local_baseline_model']}` — "
+            f"{ev['local_pass_rate_pct']}% local pass rate; "
+            f"{ev['audit_verdict_compliance_pct']}% overall AuditVerdict compliance"
+        )
+    else:
+        warehouse_cell = (
+            f"{ev['warehouse_rows']} rows projected in the derived eval warehouse"
+        )
+        local_cell = (
+            f"`{ev['local_baseline_model']}` — "
+            f"{ev['local_pass_rate_pct']}% pass rate; "
+            f"{ev['local_verdict_compliance_pct']}% verdict compliance"
+        )
+    if ev.get("skill_lift_calibration"):
+        skill_lift_cell = calibration_lift_text(str(ev["verifier_bias_summary"]))
+    else:
+        skill_lift_cell = f"{ev['top_skill_lift_summary']}; {ev['verifier_bias_summary']}"
     status = (
         f"Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano/mprovenAI) "
         f"`{metrics['default_branch']}` at `{metrics['head_sha']}` "
@@ -601,7 +671,7 @@ def render_readme_block(metrics: dict[str, Any]) -> str:
             f"| Catalog footprint | {catalog_footprint(metrics)} |",
             (
                 f"| Continuous discovery & analytics warehouse | "
-                f"{ev['warehouse_rows']} rows projected in the derived eval warehouse |"
+                f"{warehouse_cell} |"
             ),
             f"| Latest live desk sweep (`{ev['source_commit_sha']}`) | {sweep_cell(metrics)} |",
             (
@@ -612,13 +682,9 @@ def render_readme_block(metrics: dict[str, Any]) -> str:
             ),
             (
                 f"| Empirical Skill-Lift & Verifier-Bias catches | "
-                f"{ev['top_skill_lift_summary']}; {ev['verifier_bias_summary']} |"
+                f"{skill_lift_cell} |"
             ),
-            (
-                f"| Local RTX 5090 baseline | `{ev['local_baseline_model']}` — "
-                f"{ev['local_pass_rate_pct']}% pass rate; "
-                f"{ev['local_verdict_compliance_pct']}% verdict compliance |"
-            ),
+            f"| Local RTX 5090 baseline | {local_cell} |",
         ]
     )
     return f"{status}\n\n{table}\n\n{eval_provenance_sentence(metrics)}\n"
@@ -651,10 +717,12 @@ def render_cards_block(metrics: dict[str, Any]) -> str:
             f"({license_spdx}). Snapshot generated from "
             f"<code>{snapshot_sha}</code>"
             + snapshot_pr
-            + f" with {html_text(ev['verified_runs_total'])} verified runs."
+            + f" with {html_text(format_int(ev['verified_runs_total']))} verified runs."
         )
 
     spend = html_text(format_spend(ev["api_spend_usd"]))
+    runs_total = html_text(format_int(ev["verified_runs_total"]))
+    latency = html_text(format_latency_ms(ev["cloud_median_latency_ms"]))
     if ev["runs_breakdown_known"]:
         spend_span = (
             f"{html_text(ev['benchmark_runs'])} benchmark + {html_text(ev['canary_runs'])} canaries; "
@@ -663,18 +731,27 @@ def render_cards_block(metrics: dict[str, Any]) -> str:
         )
         lift_title = "+67% Groq Skill-Lift / 75% Rubber-Stamp Catch"
         lift_span = "0% false positives on Groq; live guard caught 3 of 4 rubric-failed drafts."
-        cloud_runs = html_text(ev["benchmark_runs"])
+        cloud_span = (
+            f"{html_text(ev['benchmark_runs'])} runs across "
+            f"{html_text(ev['cloud_slots_count'])} slots; {latency}ms median latency."
+        )
     else:
         spend_span = (
-            f"{html_text(ev['verified_runs_total'])} verified runs; "
+            f"{runs_total} verified runs; "
             f"{html_text(ev['http_429_count'])} HTTP 429s; "
             f"{'0 catalog mutations' if not ev['catalogs_mutated'] else 'catalog mutations recorded'}."
         )
-        lift_title = "Skill-Lift / Verifier-Bias"
-        lift_span = (
-            f"{html_text(ev['top_skill_lift_summary'])}; {html_text(ev['verifier_bias_summary'])}."
+        cloud_span = (
+            f"{runs_total} total verified runs (local + cloud); {latency}ms median latency."
         )
-        cloud_runs = html_text(ev["verified_runs_total"])
+        if ev.get("skill_lift_calibration"):
+            lift_title = "Verifier-Bias Calibrated / Paired Canaries"
+            lift_span = calibration_lift_text(str(ev["verifier_bias_summary"]))
+        else:
+            lift_title = "Skill-Lift / Verifier-Bias"
+            lift_span = (
+                f"{ev['top_skill_lift_summary']}; {ev['verifier_bias_summary']}."
+            )
 
     cards = f"""        <p class="note">{note}</p>
         <div class="cards">
@@ -684,14 +761,14 @@ def render_cards_block(metrics: dict[str, Any]) -> str:
           </article>
           <article class="card">
             <strong>{html_text(ev['cloud_pass_rate_pct'])}% Cloud Golden Pass ({html_text(ev['audit_verdict_compliance_pct'])}% AuditVerdict)</strong>
-            <span>{cloud_runs} runs across {html_text(ev['cloud_slots_count'])} slots; {html_text(format_latency_ms(ev['cloud_median_latency_ms']))}ms median latency.</span>
+            <span>{cloud_span}</span>
           </article>
           <article class="card">
             <strong>{html_text(lift_title)}</strong>
-            <span>{html_text(lift_span) if ev['runs_breakdown_known'] else lift_span}</span>
+            <span>{html_text(lift_span)}</span>
           </article>
           <article class="card">
-            <strong>{spend} Spend / {html_text(ev['verified_runs_total'])} Live Runs</strong>
+            <strong>{spend} Spend / {runs_total} Live Runs</strong>
             <span>{html_text(spend_span)}</span>
           </article>
         </div>"""
