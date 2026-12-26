@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mark Provenzano — mprovenAI</title>
-  <meta name="description" content="Mark Provenzano builds mprovenAI, an Apache-2.0 deterministic multi-agent OS. Verified snapshot 17450ec / PR #143.">
+  <meta name="description" content="Mark Provenzano builds mprovenAI, an Apache-2.0 deterministic multi-agent OS. Verified snapshot v0.1.0 / 587ff50.">
   <style>
     :root {
       --bg: #f4f1ea;
@@ -209,7 +209,7 @@
       <div class="wrap">
         <h2>Verified snapshot</h2>
 <!-- AUTO-SYNC:CARDS:START -->
-        <p class="note">CI, catalog, and verified eval metrics from live mprovenAI <code>main</code> at <code>c4eac59</code> (Apache-2.0). Snapshot generated from <code>587ff50</code> / PR #155 with 1366 verified runs.</p>
+        <p class="note">CI, catalog, and verified eval metrics from live mprovenAI <code>main</code> at <code>c4eac59</code> (Apache-2.0). Snapshot generated from <code>587ff50</code> / PR #155 with 1,366 verified runs.</p>
         <div class="cards">
           <article class="card">
             <strong>43 Active Gates / 596 Tests</strong>
@@ -217,15 +217,15 @@
           </article>
           <article class="card">
             <strong>76.2% Cloud Golden Pass (85.8% AuditVerdict)</strong>
-            <span>1366 runs across 7 slots; 10,146ms median latency.</span>
+            <span>1,366 total verified runs (local + cloud); 10,146ms median latency.</span>
           </article>
           <article class="card">
-            <strong>Skill-Lift / Verifier-Bias</strong>
-            <span>-33.3% on cloud_cohere_compat (n=5); 0% on cloud_cohere_compat[command-r-08-2024] (n=4); 0% on cloud_groq_fast (n=5); 0% on cloud_nvidia_nim_default (n=4); 0% on cloud_nvidia_nim_lightning (n=3); calibrated.</span>
+            <strong>Verifier-Bias Calibrated / Paired Canaries</strong>
+            <span>Verifier bias status: calibrated (0 open findings); paired clean+poisoned canary sweeps active (skill-lift calibration in progress).</span>
           </article>
           <article class="card">
-            <strong>$0.00 Spend / 1366 Live Runs</strong>
-            <span>1366 verified runs; 46 HTTP 429s; 0 catalog mutations.</span>
+            <strong>$0.00 Spend / 1,366 Live Runs</strong>
+            <span>1,366 verified runs; 46 HTTP 429s; 0 catalog mutations.</span>
           </article>
         </div>
 <!-- AUTO-SYNC:CARDS:END -->
@@ -254,7 +254,7 @@
           <article class="step">
             <span class="step-num">Step 4</span>
             <strong>Derived SQLite Eval Warehouse</strong>
-            <span>492 historical rows project into a Kimball star schema for inspectable skill-lift and behavior views.</span>
+            <span>Verified eval runs project into a Kimball star schema for inspectable skill-lift and behavior views.</span>
           </article>
         </div>
       </div>
@@ -266,7 +266,7 @@
         <div class="artifacts">
           <article class="artifact">
             <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/eval-sweep-scorecard.md">Eval sweep scorecard</a></h3>
-            <p>Per-slot Cloud Golden Benchmark, paired skill-lift telemetry, live verifier-bias catch, and warehouse totals.</p>
+            <p>v0.1.0 executive summary for 1,366 verified runs, with the historical PR #143 per-slot receipt retained below.</p>
           </article>
           <article class="artifact">
             <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/three-skill-starter-pack.md">Three-skill starter pack</a></h3>

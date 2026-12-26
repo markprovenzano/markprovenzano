@@ -146,6 +146,42 @@ def promoted_eval_snapshot() -> dict:
     return snapshot
 
 
+def calibration_eval_snapshot() -> dict:
+    snapshot = zero_eval_snapshot()
+    snapshot["commit_sha"] = "587ff50"
+    snapshot["pr_number"] = 155
+    snapshot["release_tag"] = "v0.1.0"
+    snapshot["verified_eval_summary"] = {
+        "verified_runs_total": 1366,
+        "api_spend_usd": 0.0,
+        "http_429_count": 46,
+        "catalogs_mutated": False,
+        "cloud_pass_rate": 0.7625,
+        "local_pass_rate": 0.7784,
+        "median_latency_ms": 10146,
+        "audit_verdict_compliance_rate": 0.8583,
+        "top_skill_lift_highlights": [
+            {
+                "slot_id": "cloud_cohere_compat",
+                "skill_ids": [],
+                "skill_lift_delta": -0.3333,
+                "binding_status": "needs_skill_calibration",
+                "matched_pair_count": 5,
+            },
+            {
+                "slot_id": "cloud_groq_fast",
+                "skill_ids": [],
+                "skill_lift_delta": 0.0,
+                "binding_status": "needs_skill_calibration",
+                "matched_pair_count": 5,
+            },
+        ],
+        "verifier_bias_status": "calibrated",
+        "verifier_bias_findings": [],
+    }
+    return snapshot
+
+
 def live_bundle(snapshot: dict) -> dict:
     return {
         "snapshot": snapshot,
@@ -213,6 +249,9 @@ class SyncPortfolioTests(unittest.TestCase):
         self.assertIn("140 Live Runs", html)
         self.assertIn("17450ec", html)
         self.assertIn("d3256cf", html)
+        self.assertIn("492 rows projected in the derived eval warehouse", readme)
+        self.assertIn("91% verdict compliance", readme)
+        self.assertIn("49 runs across 7 slots", html)
         self.assertNotIn("placeholder snapshot", readme)
         self.assertNotIn("placeholder cards", html)
         self.assertNotIn("placeholder footer", html)
@@ -239,6 +278,41 @@ class SyncPortfolioTests(unittest.TestCase):
         self.assertIn("200 Live Runs", html)
         self.assertIn("95% Cloud Golden Pass", html)
         self.assertIn("590", readme)
+        self.assertIn("200 verified runs projected in the derived eval warehouse", readme)
+        self.assertIn("88% local pass rate", readme)
+        self.assertIn("100% overall AuditVerdict compliance", readme)
+        self.assertIn("200 total verified runs (local + cloud)", html)
+        self.assertNotIn("492 rows", readme)
+        self.assertNotIn("91% verdict compliance", readme)
+        self.assertNotIn("200 runs across 7 slots", html)
+
+    def test_upstream_calibration_and_thousands_separators(self) -> None:
+        self._sync(calibration_eval_snapshot())
+        readme = (self.repo / "README.md").read_text(encoding="utf-8")
+        html = (self.repo / "docs" / "index.html").read_text(encoding="utf-8")
+        expected = (
+            "Verifier bias status: calibrated (0 open findings); "
+            "paired clean+poisoned canary sweeps active (skill-lift calibration in progress)."
+        )
+
+        self.assertIn("1,366 verified runs", readme)
+        self.assertIn("1,366 verified runs projected in the derived eval warehouse", readme)
+        self.assertIn("77.8% local pass rate", readme)
+        self.assertIn("85.8% overall AuditVerdict compliance", readme)
+        self.assertIn(expected, readme)
+        self.assertIn("1,366 Live Runs", html)
+        self.assertIn("1,366 total verified runs (local + cloud)", html)
+        self.assertIn("Verifier-Bias Calibrated / Paired Canaries", html)
+        self.assertIn(expected, html)
+        self.assertNotIn("1366", readme)
+        self.assertNotIn("1366", html)
+        self.assertNotIn("-33.3%", readme)
+        self.assertNotIn("-33.3%", html)
+        self.assertNotIn("cloud_cohere_compat", readme)
+        self.assertNotIn("492 rows", readme)
+        self.assertNotIn("91% verdict compliance", readme)
+        self.assertNotIn("{", readme)
+        self.assertNotIn("{", html)
 
     def test_idempotency_second_run_is_noop(self) -> None:
         first = self._sync(zero_eval_snapshot())

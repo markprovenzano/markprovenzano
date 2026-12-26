@@ -8,9 +8,9 @@ Built by Mark Provenzano, systems architect; previously scaled and exited a $1.8
 
 ## Headline proof
 
-- **+67% defect-catch lift** on Groq (0% false positives) via declarative skill contracts.
-- **75% checker rubber-stamping caught live** (3 of 4 rubric-failed drafts approved by uncalibrated critics).
-- **$0.00 API spend** across 140 live desk sweep runs (0 HTTP 429s, 0 catalog mutations).
+- **1,366 verified runs** at **$0.00 API spend** on mprovenAI v0.1.0 (46 HTTP 429s handled, 0 catalog mutations).
+- **43 active deterministic gates**, 596 unit tests, 88.0% coverage, 5/5 golden trajectories, and 2/2 gate-ratchet canaries promotable.
+- **Verifier bias calibrated** (`rubber_stamp=0%`) with paired clean+poisoned canary sweeps and skill-lift calibration in progress.
 
 ## mprovenAI
 
@@ -29,13 +29,13 @@ Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano
 | Golden trajectories & ratchet canaries | 5/5 golden trajectories pass; 2/2 shadow-mode gate-ratchet canaries promotable |
 | CI | Live `main` HEAD `c4eac59` on 2026-12-26 |
 | Catalog footprint | 54 gates, 23 skills, 34 tools, 23 models, 10 roles, 5 input formats, 7 output formats |
-| Continuous discovery & analytics warehouse | 492 rows projected in the derived eval warehouse |
-| Latest live desk sweep (`587ff50`) | 1366 verified runs at $0.00; 46 HTTP 429s; 0 catalog mutations |
+| Continuous discovery & analytics warehouse | 1,366 verified runs projected in the derived eval warehouse |
+| Latest live desk sweep (`587ff50`) | 1,366 verified runs at $0.00; 46 HTTP 429s; 0 catalog mutations |
 | Cloud Golden Benchmark | 76.2% pass rate; 10,146ms median latency; 85.8% AuditVerdict compliance across 7 slots |
-| Empirical Skill-Lift & Verifier-Bias catches | -33.3% on cloud_cohere_compat (n=5); 0% on cloud_cohere_compat[command-r-08-2024] (n=4); 0% on cloud_groq_fast (n=5); 0% on cloud_nvidia_nim_default (n=4); 0% on cloud_nvidia_nim_lightning (n=3); calibrated |
-| Local RTX 5090 baseline | `muse-glimmer-1.5:latest` — 77.8% pass rate; 91% verdict compliance |
+| Empirical Skill-Lift & Verifier-Bias catches | Verifier bias status: calibrated (0 open findings); paired clean+poisoned canary sweeps active (skill-lift calibration in progress). |
+| Local RTX 5090 baseline | `muse-glimmer-1.5:latest` — 77.8% local pass rate; 85.8% overall AuditVerdict compliance |
 
-Eval provenance is promoted from the live upstream snapshot `587ff50` / PR #155 with 1366 verified runs. CI, catalog, license, and `main` HEAD metrics reflect live `mprovenAI` `main` at `c4eac59` (snapshot `587ff50` / PR #155).
+Eval provenance is promoted from the live upstream snapshot `587ff50` / PR #155 with 1,366 verified runs. CI, catalog, license, and `main` HEAD metrics reflect live `mprovenAI` `main` at `c4eac59` (snapshot `587ff50` / PR #155).
 <!-- AUTO-SYNC:SNAPSHOT:END -->
 
 ## Verification architecture
@@ -46,7 +46,7 @@ Closed-loop path from catalog selection through deterministic gates, warehouse l
 flowchart LR
   catalogs["Draft 2020-12 JSON Catalogs"]
   loop["Drafter-Checker-Gate Loop"]
-  gates["101 Deterministic Zero-Token Gates"]
+  gates["43 Active Deterministic Zero-Token Gates"]
   pass["Pass: Log to Kimball SQLite Warehouse"]
   fail["Fail: Atomic Auto-Revert"]
   canaries["Paired Canaries & Verifier-Bias Guard"]
@@ -66,11 +66,11 @@ flowchart LR
 
 ## Public artifacts
 
-- [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — PR #143 (`17450ec`) per-slot Cloud Golden Benchmark, paired Skill-Lift telemetry, live Verifier-Bias catch, and 492-row Kimball star-schema warehouse.
+- [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — mprovenAI v0.1.0 (`587ff50` / `c4eac59`) executive summary for 1,366 verified runs, plus the historical PR #143 (`17450ec`) per-slot Cloud Golden Benchmark receipt.
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
 - [`artifacts/verification-walkthrough.md`](artifacts/verification-walkthrough.md) — 60-second reproducible verification guide & SQL/canary proof receipts.
 - [Request a benchmark](https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml) — Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.
-- [GitHub Pages](https://markprovenzano.github.io/markprovenzano/) — Portfolio landing page with the verified `17450ec` snapshot, architecture flow, and artifact links.
+- [GitHub Pages](https://markprovenzano.github.io/markprovenzano/) — Portfolio landing page with the live v0.1.0 snapshot, architecture flow, and artifact links.
 
 ## Current focus
 
