@@ -98,9 +98,10 @@ def synthetic_bundle() -> dict:
 class ArtifactHygieneTests(unittest.TestCase):
     def test_all_artifacts_pass_sanitization_rules(self) -> None:
         artifact_files = sorted((ROOT / "artifacts").glob("*.md"))
-        self.assertGreaterEqual(len(artifact_files), 5)
+        self.assertGreaterEqual(len(artifact_files), 6)
         self.assertIn(ROOT / "artifacts" / "poisoned-canary-kit.md", artifact_files)
         self.assertIn(ROOT / "artifacts" / "plain-english-overview.md", artifact_files)
+        self.assertIn(ROOT / "artifacts" / "compute-cloud-routing.md", artifact_files)
 
         for path in artifact_files:
             text = path.read_text(encoding="utf-8")
@@ -122,6 +123,8 @@ class ArtifactHygieneTests(unittest.TestCase):
         self.assertIn("artifacts/poisoned-canary-kit.md", pages_links)
         self.assertIn("artifacts/plain-english-overview.md", readme_links)
         self.assertIn("artifacts/plain-english-overview.md", pages_links)
+        self.assertIn("artifacts/compute-cloud-routing.md", readme_links)
+        self.assertIn("artifacts/compute-cloud-routing.md", pages_links)
 
         for rel in sorted(readme_links | pages_links):
             target = ROOT / rel
@@ -138,6 +141,10 @@ class ArtifactHygieneTests(unittest.TestCase):
                 repo / "artifacts" / "plain-english-overview.md",
             )
             shutil.copy(
+                ROOT / "artifacts" / "compute-cloud-routing.md",
+                repo / "artifacts" / "compute-cloud-routing.md",
+            )
+            shutil.copy(
                 ROOT / "data" / "verified_eval_baseline.json",
                 repo / "data" / "verified_eval_baseline.json",
             )
@@ -147,19 +154,27 @@ class ArtifactHygieneTests(unittest.TestCase):
             overview_before = (
                 repo / "artifacts" / "plain-english-overview.md"
             ).read_text(encoding="utf-8")
+            compute_cloud_before = (
+                repo / "artifacts" / "compute-cloud-routing.md"
+            ).read_text(encoding="utf-8")
 
             sync_portfolio.run_sync(repo, bundle=synthetic_bundle())
 
             overview_after = (
                 repo / "artifacts" / "plain-english-overview.md"
             ).read_text(encoding="utf-8")
+            compute_cloud_after = (
+                repo / "artifacts" / "compute-cloud-routing.md"
+            ).read_text(encoding="utf-8")
             readme_after = (repo / "README.md").read_text(encoding="utf-8")
             pages_after = (repo / "docs" / "index.html").read_text(encoding="utf-8")
 
             self.assertEqual(overview_after, overview_before)
+            self.assertEqual(compute_cloud_after, compute_cloud_before)
 
             self.assertIn("artifacts/poisoned-canary-kit.md", readme_after)
             self.assertIn("artifacts/plain-english-overview.md", readme_after)
+            self.assertIn("artifacts/compute-cloud-routing.md", readme_after)
             self.assertIn("## What mprovenAI does", readme_after)
             self.assertIn("## Public artifacts", readme_after)
             self.assertIn("## Current focus", readme_after)
@@ -167,9 +182,11 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(sync_portfolio.README_END, readme_after)
             self.assertIn("artifacts/poisoned-canary-kit.md", pages_after)
             self.assertIn("artifacts/plain-english-overview.md", pages_after)
+            self.assertIn("artifacts/compute-cloud-routing.md", pages_after)
             self.assertIn("<h2>How mprovenAI works</h2>", pages_after)
             self.assertIn("<h2>Verification pipeline</h2>", pages_after)
             self.assertIn("Project overview (2-minute guide)", pages_after)
+            self.assertIn("Dynamic compute cloud", pages_after)
             self.assertIn("Poisoned canary kit", pages_after)
             self.assertIn("<h2>Featured artifacts</h2>", pages_after)
             self.assertIn(sync_portfolio.CARDS_START, pages_after)
@@ -185,12 +202,23 @@ class ArtifactHygieneTests(unittest.TestCase):
             "README.md",
             "docs/index.html",
             "artifacts/plain-english-overview.md",
+            "artifacts/compute-cloud-routing.md",
         ):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIsNone(
                 two_ai_re.search(text),
                 f"Hardcoded Two-AI phrasing found in {rel}",
             )
+
+    def test_pages_includes_social_and_canonical_metadata(self) -> None:
+        pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn(
+            '<link rel="canonical" href="https://markprovenzano.github.io/markprovenzano/">',
+            pages,
+        )
+        self.assertIn('property="og:title"', pages)
+        self.assertIn('property="og:description"', pages)
+        self.assertIn('name="twitter:card"', pages)
 
 
 if __name__ == "__main__":
