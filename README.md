@@ -6,6 +6,14 @@ Built by Mark Provenzano, systems architect; previously scaled and exited a $1.8
 
 [GitHub](https://github.com/markprovenzano) · [Pages](https://markprovenzano.github.io/markprovenzano/) · [X @markprovenzano8](https://x.com/markprovenzano8) · [LinkedIn](https://www.linkedin.com/in/markprovenzano8) · [Linktree](https://linktr.ee/mproven)
 
+## In plain English
+
+**New here? [Read the 2-minute plain-English guide](artifacts/plain-english-overview.md).**
+
+- **Describe the goal in plain English:** Explain what you want built without writing code or managing complex AI prompts by hand.
+- **Two-AI cross-check:** One AI drafts the work while a separate AI from a different provider checks it for mistakes, so no AI grades its own homework.
+- **Automated safety checks + automatic undo:** Built-in guardrails verify every change, automatically undo anything that breaks, and require human approval before saving.
+
 ## Headline proof
 
 - **1,366 verified runs** at **$0.00 API spend** on mprovenAI v0.1.0 (46 HTTP 429s handled, 0 catalog mutations).
@@ -66,6 +74,7 @@ flowchart LR
 
 ## Public artifacts
 
+- [`artifacts/plain-english-overview.md`](artifacts/plain-english-overview.md) — 2-minute plain-English guide to what mprovenAI is, how it works in 3 simple steps, and everyday translations for the technical terms used in this repo.
 - [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — mprovenAI v0.1.0 (`587ff50` / `c4eac59`) executive summary for 1,366 verified runs, plus the historical PR #143 (`17450ec`) per-slot Cloud Golden Benchmark receipt.
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
 - [`artifacts/verification-walkthrough.md`](artifacts/verification-walkthrough.md) — 60-second reproducible verification guide & SQL/canary proof receipts.

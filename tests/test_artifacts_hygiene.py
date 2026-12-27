@@ -98,8 +98,9 @@ def synthetic_bundle() -> dict:
 class ArtifactHygieneTests(unittest.TestCase):
     def test_all_artifacts_pass_sanitization_rules(self) -> None:
         artifact_files = sorted((ROOT / "artifacts").glob("*.md"))
-        self.assertGreaterEqual(len(artifact_files), 4)
+        self.assertGreaterEqual(len(artifact_files), 5)
         self.assertIn(ROOT / "artifacts" / "poisoned-canary-kit.md", artifact_files)
+        self.assertIn(ROOT / "artifacts" / "plain-english-overview.md", artifact_files)
 
         for path in artifact_files:
             text = path.read_text(encoding="utf-8")
@@ -119,6 +120,8 @@ class ArtifactHygieneTests(unittest.TestCase):
 
         self.assertIn("artifacts/poisoned-canary-kit.md", readme_links)
         self.assertIn("artifacts/poisoned-canary-kit.md", pages_links)
+        self.assertIn("artifacts/plain-english-overview.md", readme_links)
+        self.assertIn("artifacts/plain-english-overview.md", pages_links)
 
         for rel in sorted(readme_links | pages_links):
             target = ROOT / rel
@@ -127,8 +130,13 @@ class ArtifactHygieneTests(unittest.TestCase):
     def test_sync_preserves_poisoned_canary_link_and_manual_sections(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             repo = Path(tmpdir)
+            (repo / "artifacts").mkdir()
             (repo / "data").mkdir()
             (repo / "docs").mkdir()
+            shutil.copy(
+                ROOT / "artifacts" / "plain-english-overview.md",
+                repo / "artifacts" / "plain-english-overview.md",
+            )
             shutil.copy(
                 ROOT / "data" / "verified_eval_baseline.json",
                 repo / "data" / "verified_eval_baseline.json",
@@ -136,17 +144,37 @@ class ArtifactHygieneTests(unittest.TestCase):
             shutil.copy(ROOT / "README.md", repo / "README.md")
             shutil.copy(ROOT / "docs" / "index.html", repo / "docs" / "index.html")
 
+            overview_before = (
+                repo / "artifacts" / "plain-english-overview.md"
+            ).read_text(encoding="utf-8")
+
             sync_portfolio.run_sync(repo, bundle=synthetic_bundle())
 
+            overview_after = (
+                repo / "artifacts" / "plain-english-overview.md"
+            ).read_text(encoding="utf-8")
             readme_after = (repo / "README.md").read_text(encoding="utf-8")
             pages_after = (repo / "docs" / "index.html").read_text(encoding="utf-8")
 
+            self.assertEqual(overview_after, overview_before)
+
             self.assertIn("artifacts/poisoned-canary-kit.md", readme_after)
+            self.assertIn("artifacts/plain-english-overview.md", readme_after)
+            self.assertIn("## In plain English", readme_after)
             self.assertIn("## Public artifacts", readme_after)
             self.assertIn("## Current focus", readme_after)
+            self.assertIn(sync_portfolio.README_START, readme_after)
+            self.assertIn(sync_portfolio.README_END, readme_after)
             self.assertIn("artifacts/poisoned-canary-kit.md", pages_after)
+            self.assertIn("artifacts/plain-english-overview.md", pages_after)
+            self.assertIn("<h2>How it works in plain English</h2>", pages_after)
+            self.assertIn("Plain-English overview", pages_after)
             self.assertIn("Poisoned canary kit", pages_after)
             self.assertIn("<h2>Featured artifacts</h2>", pages_after)
+            self.assertIn(sync_portfolio.CARDS_START, pages_after)
+            self.assertIn(sync_portfolio.CARDS_END, pages_after)
+            self.assertIn(sync_portfolio.FOOTER_START, pages_after)
+            self.assertIn(sync_portfolio.FOOTER_END, pages_after)
             self.assertNotIn("PR #None", readme_after)
             self.assertNotIn("PR #None", pages_after)
 
