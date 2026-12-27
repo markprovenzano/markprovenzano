@@ -75,6 +75,7 @@ flowchart LR
 ## Public artifacts
 
 - [`artifacts/plain-english-overview.md`](artifacts/plain-english-overview.md) — 2-minute overview of what mprovenAI does, how it routes and verifies work across local GPU and cloud model pools, and everyday translations for the technical terms used in this repo.
+- [`artifacts/compute-cloud-routing.md`](artifacts/compute-cloud-routing.md) — Dynamic compute cloud & headroom-aware routing across local GPU hardware and multi-provider cloud pools, with cross-host canonical lineage and a synthetic route decision.
 - [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — mprovenAI v0.1.0 (`587ff50` / `c4eac59`) executive summary for 1,366 verified runs, plus the historical PR #143 (`17450ec`) per-slot Cloud Golden Benchmark receipt.
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
 - [`artifacts/verification-walkthrough.md`](artifacts/verification-walkthrough.md) — 60-second reproducible verification guide & SQL/canary proof receipts.
