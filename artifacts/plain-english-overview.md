@@ -1,66 +1,65 @@
-# mprovenAI in plain English — 2-minute guide
+# mprovenAI — 2-minute overview
 
-If you have never written a line of code or opened a terminal, this guide is for you. It explains what **mprovenAI** does, why it is built this way, and how to read the rest of this portfolio without getting lost in engineering jargon.
-
----
-
-## 1. What mprovenAI is (and why it exists)
-
-**mprovenAI** is an AI assistant system designed so everyday, non-technical people can build and verify software safely — without having to read code or trust a single AI blindly.
-
-Today, most AI coding tools work like a student who writes an essay and then grades their own homework. They can sound confident even when something quietly broke, a requirement was missed, or an unsafe shortcut slipped in.
-
-mprovenAI exists to replace guesswork with visible proof:
-
-- **No single AI is trusted on its own.** Every proposed change is inspected by a separate, independent AI before it is accepted.
-- **Safety rules run automatically.** Deterministic checks verify formatting, boundaries, and privacy rules on every step.
-- **You stay in control.** If anything breaks, the system rolls it back automatically, and saving changes still requires human approval.
+You do not need a software engineering background to follow what **mprovenAI** does or why it is built the way it is. This short guide walks through the core idea, how work moves through the system, and how the technical terms in this repository map to everyday language.
 
 ---
 
-## 2. How it works in 3 simple steps
+## 1. What mprovenAI is and why I built it
 
-### Step 1: Describe the goal in plain English
-You explain what you want accomplished in everyday language.
+**mprovenAI** is a dynamic multi-model system that turns basic plans into verified, complex software.
 
-- Instead of improvising from scratch, mprovenAI looks up the matching built-in rulebook.
-- That rulebook defines the exact inputs, safety boundaries, and definition of "done" before any AI starts working.
+Most AI coding tools hand an entire task to a single model and ask you to trust the output. When something quietly breaks, a requirement gets dropped, or a shortcut slips through, the same model rarely catches its own mistake.
 
-### Step 2: Two-AI cross-check
-One AI drafts the work, and a separate AI from a different provider checks it for mistakes.
+mprovenAI takes a different approach:
 
-- Because the checker is independent from the drafter, errors and blind spots are caught early instead of being rubber-stamped.
-- Both the draft and the review are recorded so every decision can be inspected later.
+- **Dynamic model selection instead of a fixed setup.** Rather than locking into one model or a hardcoded pair, mprovenAI draws from local GPU hardware and cloud pools spanning hundreds of candidate models.
+- **Measured routing per task slice.** Empirical evaluation data and RL/ML routing select the best model, role, skills, and tools for each small piece of work.
+- **Independent verification with a safety net.** Every slice is checked by an independent model from a different provider, verified by automated safety rules, rolled back automatically if anything regresses, and held for human approval before saving.
 
-### Step 3: Automated safety checks + automatic undo
-Before anything is kept, fast automated guardrails verify every change against strict rules.
+---
 
-- If a check fails or a regression appears, the system triggers an automatic undo so your project stays clean and unchanged.
-- Even when every automated check passes, saving verified changes still requires human approval.
+## 2. How it works in 3 steps
+
+### Step 1: Turn a basic plan into small, verifiable slices
+Start by outlining what you want built.
+
+- mprovenAI breaks the goal into small, focused slices and matches each slice to a built-in rulebook.
+- That rulebook defines the expected inputs, safety boundaries, and exit criteria before any model runs.
+
+### Step 2: Dynamically route each slice
+For every slice, mprovenAI uses live telemetry and RL/ML routing to assemble the right execution setup on the fly.
+
+- It chooses the best model from local GPU hardware or multi-provider cloud pools, along with the right role, skills, and tools for that specific step.
+- Every routing choice and outcome is logged so future runs get sharper based on real evidence rather than guesswork.
+
+### Step 3: Independent review, automated guardrails, and automatic rollback
+Before any change is kept, it passes through multiple layers of verification.
+
+- A separate model from another provider reviews the drafted work independently to catch blind spots and defects.
+- Fast automated safety checks verify formatting, boundaries, and rules; if anything fails or regresses, the system triggers an automatic rollback so the project stays clean.
+- Even after every check passes, saving verified changes still requires human approval.
 
 ---
 
 ## 3. Everyday translation table
 
-Technical reviewers, fellowship committees, and developers look for exact engineering terms. Whenever you see one of those terms in this portfolio or in the main repository, here is what it means in everyday language:
+Engineering reviewers and developers expect exact terminology. Whenever you run into one of these phrases in this portfolio or the main repository, here is what it means:
 
-| Plain English | Technical term used in the repo | What it means for you |
+| Everyday phrase | Technical term in the repo | What it means |
 | --- | --- | --- |
-| **Automated safety checks** | Deterministic gates | Fast, predictable rules that verify work before and after an AI runs, with zero guesswork. |
-| **Two-AI cross-check** | Drafter-Checker-Gate loop | One AI proposes a change, a separate independent AI inspects it, and a safety gate decides whether it passes. |
-| **Automatic undo** | Atomic auto-revert | If a proposed change breaks anything, it is rolled back cleanly in one step so nothing is left half-finished. |
-| **Built-in rulebooks** | Declarative JSON catalogs | Structured, human-readable rule files that define which skills, models, and safety checks are allowed. |
-| **Trick-test quality checks** | Paired clean+poisoned canaries | Matched pairs of good and intentionally flawed test cases that prove the checker catches real mistakes instead of blindly saying "yes." |
-| **Your own computer + free cloud AI** | Local GPU + multi-provider cloud routing | Runs private work on your own computer's graphics card alongside cataloged cloud AI providers when needed. |
+| **Automated safety checks** | Deterministic gates | Fast, predictable rules that verify work before and after a model runs, with zero guesswork. |
+| **Independent cross-provider review** | Drafter-Checker-Gate loop | One model drafts a slice, an independent model from another provider reviews it, and a safety gate decides whether it passes. |
+| **Automatic undo** | Atomic auto-revert | If a proposed change breaks anything, it rolls back cleanly in one step so nothing is left half-finished. |
+| **Built-in rulebooks** | Declarative JSON catalogs | Structured, human-readable files that define allowed skills, models, roles, tools, and safety checks. |
+| **Trick-test quality checks** | Paired clean+poisoned canaries | Matched pairs of sound and intentionally flawed test cases that verify reviewers catch real defects instead of rubber-stamping. |
+| **Dynamic compute cloud** | Local GPU + multi-provider cloud routing | Combines private local GPU hardware with cataloged cloud model pools so each slice runs where it performs best. |
 
 ---
 
 ## 4. Where to go next
 
-Ready to explore further? Choose the starting point that matches what you want to see:
+- **Visual portfolio overview:** Visit the [GitHub Pages overview](https://markprovenzano.github.io/markprovenzano/) for live verification status, the verification pipeline, and featured artifacts.
+- **60-second verification walkthrough:** Open [`artifacts/verification-walkthrough.md`](verification-walkthrough.md) to independently confirm the live test results and quality checks in about a minute.
+- **Public source repository:** Browse the open-source [`mprovenAI` repository on GitHub](https://github.com/markprovenzano/mprovenAI) (Apache-2.0) to inspect the declarative catalogs, deterministic gates, and release history.
 
-- **Visual portfolio overview:** Visit the [GitHub Pages overview](https://markprovenzano.github.io/markprovenzano/) for a clean summary of live verification status, how the system works, and featured guides.
-- **60-second verification walkthrough:** Open [`artifacts/verification-walkthrough.md`](verification-walkthrough.md) to see how reviewers independently confirm the live test results and quality checks in about a minute.
-- **Public source repository:** Explore the open-source [`mprovenAI` repository on GitHub](https://github.com/markprovenzano/mprovenAI) (Apache-2.0 licensed) to inspect the built-in rulebooks, automated safety checks, and release history.
-
-> **What is coming next:** Right now, mprovenAI is focused on proving rock-solid reliability under the hood. A simple point-and-click interface is planned once core reliability milestones finish, so anyone will be able to use it without ever opening a terminal.
+> **What is next:** Right now, the focus is proving rock-solid reliability and routing quality under the hood. Once core reliability milestones are complete, a simple point-and-click interface is planned so anyone can go from a basic plan to verified software without touching a terminal.

@@ -160,15 +160,16 @@ class ArtifactHygieneTests(unittest.TestCase):
 
             self.assertIn("artifacts/poisoned-canary-kit.md", readme_after)
             self.assertIn("artifacts/plain-english-overview.md", readme_after)
-            self.assertIn("## In plain English", readme_after)
+            self.assertIn("## What mprovenAI does", readme_after)
             self.assertIn("## Public artifacts", readme_after)
             self.assertIn("## Current focus", readme_after)
             self.assertIn(sync_portfolio.README_START, readme_after)
             self.assertIn(sync_portfolio.README_END, readme_after)
             self.assertIn("artifacts/poisoned-canary-kit.md", pages_after)
             self.assertIn("artifacts/plain-english-overview.md", pages_after)
-            self.assertIn("<h2>How it works in plain English</h2>", pages_after)
-            self.assertIn("Plain-English overview", pages_after)
+            self.assertIn("<h2>How mprovenAI works</h2>", pages_after)
+            self.assertIn("<h2>Verification pipeline</h2>", pages_after)
+            self.assertIn("Project overview (2-minute guide)", pages_after)
             self.assertIn("Poisoned canary kit", pages_after)
             self.assertIn("<h2>Featured artifacts</h2>", pages_after)
             self.assertIn(sync_portfolio.CARDS_START, pages_after)
@@ -177,6 +178,19 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(sync_portfolio.FOOTER_END, pages_after)
             self.assertNotIn("PR #None", readme_after)
             self.assertNotIn("PR #None", pages_after)
+
+    def test_no_two_ai_hardcoding_in_public_intro_copy(self) -> None:
+        two_ai_re = re.compile(r"\btwo[- ]ai\b", re.IGNORECASE)
+        for rel in (
+            "README.md",
+            "docs/index.html",
+            "artifacts/plain-english-overview.md",
+        ):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertIsNone(
+                two_ai_re.search(text),
+                f"Hardcoded Two-AI phrasing found in {rel}",
+            )
 
 
 if __name__ == "__main__":

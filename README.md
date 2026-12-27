@@ -6,13 +6,13 @@ Built by Mark Provenzano, systems architect; previously scaled and exited a $1.8
 
 [GitHub](https://github.com/markprovenzano) · [Pages](https://markprovenzano.github.io/markprovenzano/) · [X @markprovenzano8](https://x.com/markprovenzano8) · [LinkedIn](https://www.linkedin.com/in/markprovenzano8) · [Linktree](https://linktr.ee/mproven)
 
-## In plain English
+## What mprovenAI does
 
-**New here? [Read the 2-minute plain-English guide](artifacts/plain-english-overview.md).**
+New to the project? Read the [2-minute overview](artifacts/plain-english-overview.md).
 
-- **Describe the goal in plain English:** Explain what you want built without writing code or managing complex AI prompts by hand.
-- **Two-AI cross-check:** One AI drafts the work while a separate AI from a different provider checks it for mistakes, so no AI grades its own homework.
-- **Automated safety checks + automatic undo:** Built-in guardrails verify every change, automatically undo anything that breaks, and require human approval before saving.
+- **Start from a basic plan:** Describe what you want to build and mprovenAI breaks the work into small, verifiable task slices with clear boundaries.
+- **Route every slice dynamically:** Using live empirical telemetry and RL/ML routing, the system selects the best model, role, skills, and tools for each slice from local GPU hardware and cloud pools spanning hundreds of candidate models.
+- **Verify before anything sticks:** Each slice goes through independent cross-provider review and automated safety guardrails. If anything regresses, the change rolls back automatically, and nothing is saved without human sign-off.
 
 ## Headline proof
 
@@ -74,7 +74,7 @@ flowchart LR
 
 ## Public artifacts
 
-- [`artifacts/plain-english-overview.md`](artifacts/plain-english-overview.md) — 2-minute plain-English guide to what mprovenAI is, how it works in 3 simple steps, and everyday translations for the technical terms used in this repo.
+- [`artifacts/plain-english-overview.md`](artifacts/plain-english-overview.md) — 2-minute overview of what mprovenAI does, how it routes and verifies work across local GPU and cloud model pools, and everyday translations for the technical terms used in this repo.
 - [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — mprovenAI v0.1.0 (`587ff50` / `c4eac59`) executive summary for 1,366 verified runs, plus the historical PR #143 (`17450ec`) per-slot Cloud Golden Benchmark receipt.
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
 - [`artifacts/verification-walkthrough.md`](artifacts/verification-walkthrough.md) — 60-second reproducible verification guide & SQL/canary proof receipts.
