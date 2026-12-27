@@ -80,6 +80,7 @@ flowchart LR
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
 - [`artifacts/verification-walkthrough.md`](artifacts/verification-walkthrough.md) — 60-second reproducible verification guide & SQL/canary proof receipts.
 - [`artifacts/poisoned-canary-kit.md`](artifacts/poisoned-canary-kit.md) — Paired clean+poisoned canary kit, shadow-mode gate-ratchet promotion criteria, and verifier-bias metrics.
+- [paired-canary-bench](https://github.com/markprovenzano/paired-canary-bench) (release [v0.1.0](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.0)) — Zero-dependency CLI for running 12 paired poisoned/clean code-review canaries and measuring `--compare-skill` lift against local Ollama or any OpenAI-compatible API.
 - [Request a benchmark](https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml) — Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.
 - [GitHub Pages](https://markprovenzano.github.io/markprovenzano/) — Portfolio landing page with the live v0.1.0 snapshot, architecture flow, and artifact links.
 

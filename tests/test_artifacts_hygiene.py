@@ -130,7 +130,18 @@ class ArtifactHygieneTests(unittest.TestCase):
             target = ROOT / rel
             self.assertTrue(target.is_file(), f"Broken artifact link: {rel}")
 
+    def test_paired_canary_bench_is_referenced_in_public_surfaces(self) -> None:
+        bench_url = "https://github.com/markprovenzano/paired-canary-bench"
+        for rel in (
+            "README.md",
+            "docs/index.html",
+            "artifacts/poisoned-canary-kit.md",
+        ):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn(bench_url, text, f"Missing paired-canary-bench link in {rel}")
+
     def test_sync_preserves_poisoned_canary_link_and_manual_sections(self) -> None:
+        bench_url = "https://github.com/markprovenzano/paired-canary-bench"
         with tempfile.TemporaryDirectory() as tmpdir:
             repo = Path(tmpdir)
             (repo / "artifacts").mkdir()
@@ -145,6 +156,14 @@ class ArtifactHygieneTests(unittest.TestCase):
                 repo / "artifacts" / "compute-cloud-routing.md",
             )
             shutil.copy(
+                ROOT / "artifacts" / "poisoned-canary-kit.md",
+                repo / "artifacts" / "poisoned-canary-kit.md",
+            )
+            shutil.copy(
+                ROOT / "artifacts" / "three-skill-starter-pack.md",
+                repo / "artifacts" / "three-skill-starter-pack.md",
+            )
+            shutil.copy(
                 ROOT / "data" / "verified_eval_baseline.json",
                 repo / "data" / "verified_eval_baseline.json",
             )
@@ -157,6 +176,12 @@ class ArtifactHygieneTests(unittest.TestCase):
             compute_cloud_before = (
                 repo / "artifacts" / "compute-cloud-routing.md"
             ).read_text(encoding="utf-8")
+            canary_kit_before = (
+                repo / "artifacts" / "poisoned-canary-kit.md"
+            ).read_text(encoding="utf-8")
+            starter_pack_before = (
+                repo / "artifacts" / "three-skill-starter-pack.md"
+            ).read_text(encoding="utf-8")
 
             sync_portfolio.run_sync(repo, bundle=synthetic_bundle())
 
@@ -166,15 +191,24 @@ class ArtifactHygieneTests(unittest.TestCase):
             compute_cloud_after = (
                 repo / "artifacts" / "compute-cloud-routing.md"
             ).read_text(encoding="utf-8")
+            canary_kit_after = (
+                repo / "artifacts" / "poisoned-canary-kit.md"
+            ).read_text(encoding="utf-8")
+            starter_pack_after = (
+                repo / "artifacts" / "three-skill-starter-pack.md"
+            ).read_text(encoding="utf-8")
             readme_after = (repo / "README.md").read_text(encoding="utf-8")
             pages_after = (repo / "docs" / "index.html").read_text(encoding="utf-8")
 
             self.assertEqual(overview_after, overview_before)
             self.assertEqual(compute_cloud_after, compute_cloud_before)
+            self.assertEqual(canary_kit_after, canary_kit_before)
+            self.assertEqual(starter_pack_after, starter_pack_before)
 
             self.assertIn("artifacts/poisoned-canary-kit.md", readme_after)
             self.assertIn("artifacts/plain-english-overview.md", readme_after)
             self.assertIn("artifacts/compute-cloud-routing.md", readme_after)
+            self.assertIn(bench_url, readme_after)
             self.assertIn("## What mprovenAI does", readme_after)
             self.assertIn("## Public artifacts", readme_after)
             self.assertIn("## Current focus", readme_after)
@@ -183,6 +217,8 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn("artifacts/poisoned-canary-kit.md", pages_after)
             self.assertIn("artifacts/plain-english-overview.md", pages_after)
             self.assertIn("artifacts/compute-cloud-routing.md", pages_after)
+            self.assertIn(bench_url, pages_after)
+            self.assertIn("Paired canary bench (v0.1.0)", pages_after)
             self.assertIn("<h2>How mprovenAI works</h2>", pages_after)
             self.assertIn("<h2>Verification pipeline</h2>", pages_after)
             self.assertIn("Project overview (2-minute guide)", pages_after)
@@ -193,6 +229,8 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(sync_portfolio.CARDS_END, pages_after)
             self.assertIn(sync_portfolio.FOOTER_START, pages_after)
             self.assertIn(sync_portfolio.FOOTER_END, pages_after)
+            self.assertIn(bench_url, canary_kit_after)
+            self.assertIn(bench_url, starter_pack_after)
             self.assertNotIn("PR #None", readme_after)
             self.assertNotIn("PR #None", pages_after)
 
