@@ -4,6 +4,27 @@
 
 [`mprovenAI`](https://github.com/markprovenzano/mprovenAI) calibrates reviewers and deterministic gates using paired clean and poisoned canaries. Every example below is synthetic (`synth-*` identifiers and `.invalid` endpoints) and mirrors the public verification harness on `main`.
 
+## Run it yourself
+
+The standalone Apache-2.0 companion repo is [`markprovenzano/paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) ([release v0.1.0](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.0)). Runtime dependencies are the Python 3.11+ standard library only. Offline demo:
+
+```bash
+python -m paired_canary_bench --demo --compare-skill
+```
+
+## Live local contrast (RTX 5090, 12-case all split)
+
+Two verified v0.1.0 Ollama runs used the bundled affirmative `structured_diff_review` skill contract:
+
+| Model | Mode | Defect catch | False positive | Rubber-stamp | AuditVerdict compliance | Avg output tokens | Skill-Lift Delta |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `qwen2.5:14b` (non-thinking) | Baseline | 100% | 17% | 0% | 100% | 121.0 | — |
+| `qwen2.5:14b` (non-thinking) | Skill-Assisted | 100% | 0% | 0% | 100% | 107.5 | +16.67% (`helped_avoid_fp=1`, 0 regressions) |
+| `qwen3:8b` (thinking, `--max-tokens 2048`) | Baseline | 100% | 0% | 0% | 92% | 535.1 | — |
+| `qwen3:8b` (thinking, `--max-tokens 2048`) | Skill-Assisted | 50% | 0% | 17% | 83% | 665.9 | -50.00% (`helped_avoid_fp=1`, `hurt_missed_defect=3`, including a live `finish_reason='length'` truncation catch on `held_out_boundary_escape_poisoned`) |
+
+The same `structured_diff_review` contract eliminates the remaining false positive and cuts output tokens by 11% on `qwen2.5:14b` while producing negative lift on `qwen3:8b`. Skill lift has to be measured empirically per model rather than assumed.
+
 ## 1. Purpose and design
 
 Single-sided review checks measure only half of verifier quality. A reviewer that approves every draft scores zero false positives while rubber-stamping real defects; a reviewer that rejects every draft catches defects while blocking valid work.
