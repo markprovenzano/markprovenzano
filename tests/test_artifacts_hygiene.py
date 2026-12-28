@@ -106,11 +106,12 @@ def synthetic_bundle() -> dict:
 class ArtifactHygieneTests(unittest.TestCase):
     def test_all_artifacts_pass_sanitization_rules(self) -> None:
         artifact_files = sorted((ROOT / "artifacts").glob("*.md"))
-        self.assertGreaterEqual(len(artifact_files), 7)
+        self.assertGreaterEqual(len(artifact_files), 8)
         self.assertIn(ROOT / "artifacts" / "poisoned-canary-kit.md", artifact_files)
         self.assertIn(ROOT / "artifacts" / "plain-english-overview.md", artifact_files)
         self.assertIn(ROOT / "artifacts" / "compute-cloud-routing.md", artifact_files)
         self.assertIn(ROOT / "artifacts" / "tested-model-dossiers.md", artifact_files)
+        self.assertIn(ROOT / "artifacts" / "stack-quickstart.md", artifact_files)
 
         for path in artifact_files:
             text = path.read_text(encoding="utf-8")
@@ -136,6 +137,8 @@ class ArtifactHygieneTests(unittest.TestCase):
         self.assertIn("artifacts/compute-cloud-routing.md", pages_links)
         self.assertIn("artifacts/tested-model-dossiers.md", readme_links)
         self.assertIn("artifacts/tested-model-dossiers.md", pages_links)
+        self.assertIn("artifacts/stack-quickstart.md", readme_links)
+        self.assertIn("artifacts/stack-quickstart.md", pages_links)
 
         for rel in sorted(readme_links | pages_links):
             target = ROOT / rel
@@ -151,6 +154,61 @@ class ArtifactHygieneTests(unittest.TestCase):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(bench_url, text, f"Missing paired-canary-bench link in {rel}")
             self.assertIn("v0.1.1", text, f"Missing paired-canary-bench v0.1.1 reference in {rel}")
+
+    def test_zero_token_gates_v011_is_referenced_in_public_surfaces(self) -> None:
+        gates_url = "https://github.com/markprovenzano/zero-token-gates"
+        for rel in (
+            "README.md",
+            "docs/index.html",
+            "artifacts/verification-walkthrough.md",
+        ):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn(gates_url, text, f"Missing zero-token-gates link in {rel}")
+            self.assertIn("v0.1.1", text, f"Missing zero-token-gates v0.1.1 reference in {rel}")
+            self.assertNotIn(
+                "zero-token-gates/releases/tag/v0.1.0",
+                text,
+                f"Stale zero-token-gates v0.1.0 release link found in {rel}",
+            )
+
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        walkthrough = (ROOT / "artifacts" / "verification-walkthrough.md").read_text(
+            encoding="utf-8"
+        )
+        snapshot = _marked_block(
+            readme,
+            sync_portfolio.README_START,
+            sync_portfolio.README_END,
+        )
+        cards = _marked_block(
+            pages,
+            sync_portfolio.CARDS_START,
+            sync_portfolio.CARDS_END,
+        )
+        footer = _marked_block(
+            pages,
+            sync_portfolio.FOOTER_START,
+            sync_portfolio.FOOTER_END,
+        )
+        self.assertNotIn(gates_url, snapshot)
+        self.assertNotIn(gates_url, cards)
+        self.assertNotIn(gates_url, footer)
+        self.assertIn("--init-ratchet", readme)
+        self.assertIn("action.yml", readme)
+        self.assertIn("70 offline tests", readme)
+        self.assertIn("92% branch coverage", readme)
+        self.assertIn("--init-ratchet", pages)
+        self.assertIn("action.yml", pages)
+        self.assertIn("70 offline tests", pages)
+        self.assertIn("92% branch coverage", pages)
+        self.assertIn("python -m zero_token_gates --demo", walkthrough)
+        self.assertIn("--init-ratchet", walkthrough)
+        self.assertIn("--strict", walkthrough)
+        self.assertIn("action.yml", walkthrough)
+        self.assertIn("70 tests", walkthrough)
+        self.assertIn("92% branch coverage", walkthrough)
+        self.assertIn("Zero-token gates (v0.1.1)", pages)
 
     def test_sync_preserves_poisoned_canary_link_and_manual_sections(self) -> None:
         bench_url = "https://github.com/markprovenzano/paired-canary-bench"
@@ -176,6 +234,14 @@ class ArtifactHygieneTests(unittest.TestCase):
                 repo / "artifacts" / "tested-model-dossiers.md",
             )
             shutil.copy(
+                ROOT / "artifacts" / "stack-quickstart.md",
+                repo / "artifacts" / "stack-quickstart.md",
+            )
+            shutil.copy(
+                ROOT / "artifacts" / "verification-walkthrough.md",
+                repo / "artifacts" / "verification-walkthrough.md",
+            )
+            shutil.copy(
                 ROOT / "artifacts" / "three-skill-starter-pack.md",
                 repo / "artifacts" / "three-skill-starter-pack.md",
             )
@@ -198,6 +264,12 @@ class ArtifactHygieneTests(unittest.TestCase):
             dossiers_before = (
                 repo / "artifacts" / "tested-model-dossiers.md"
             ).read_text(encoding="utf-8")
+            quickstart_before = (
+                repo / "artifacts" / "stack-quickstart.md"
+            ).read_text(encoding="utf-8")
+            walkthrough_before = (
+                repo / "artifacts" / "verification-walkthrough.md"
+            ).read_text(encoding="utf-8")
             starter_pack_before = (
                 repo / "artifacts" / "three-skill-starter-pack.md"
             ).read_text(encoding="utf-8")
@@ -216,6 +288,12 @@ class ArtifactHygieneTests(unittest.TestCase):
             dossiers_after = (
                 repo / "artifacts" / "tested-model-dossiers.md"
             ).read_text(encoding="utf-8")
+            quickstart_after = (
+                repo / "artifacts" / "stack-quickstart.md"
+            ).read_text(encoding="utf-8")
+            walkthrough_after = (
+                repo / "artifacts" / "verification-walkthrough.md"
+            ).read_text(encoding="utf-8")
             starter_pack_after = (
                 repo / "artifacts" / "three-skill-starter-pack.md"
             ).read_text(encoding="utf-8")
@@ -226,13 +304,19 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertEqual(compute_cloud_after, compute_cloud_before)
             self.assertEqual(canary_kit_after, canary_kit_before)
             self.assertEqual(dossiers_after, dossiers_before)
+            self.assertEqual(quickstart_after, quickstart_before)
+            self.assertEqual(walkthrough_after, walkthrough_before)
             self.assertEqual(starter_pack_after, starter_pack_before)
 
+            gates_url = "https://github.com/markprovenzano/zero-token-gates"
             self.assertIn("artifacts/poisoned-canary-kit.md", readme_after)
             self.assertIn("artifacts/tested-model-dossiers.md", readme_after)
+            self.assertIn("artifacts/stack-quickstart.md", readme_after)
             self.assertIn("artifacts/plain-english-overview.md", readme_after)
             self.assertIn("artifacts/compute-cloud-routing.md", readme_after)
             self.assertIn(bench_url, readme_after)
+            self.assertIn(gates_url, readme_after)
+            self.assertIn("v0.1.1", readme_after)
             self.assertIn("## What mprovenAI does", readme_after)
             self.assertIn("## Public artifacts", readme_after)
             self.assertIn("## Current focus", readme_after)
@@ -240,10 +324,14 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(sync_portfolio.README_END, readme_after)
             self.assertIn("artifacts/poisoned-canary-kit.md", pages_after)
             self.assertIn("artifacts/tested-model-dossiers.md", pages_after)
+            self.assertIn("artifacts/stack-quickstart.md", pages_after)
             self.assertIn("artifacts/plain-english-overview.md", pages_after)
             self.assertIn("artifacts/compute-cloud-routing.md", pages_after)
             self.assertIn(bench_url, pages_after)
+            self.assertIn(gates_url, pages_after)
             self.assertIn("Paired canary bench (v0.1.1)", pages_after)
+            self.assertIn("Zero-token gates (v0.1.1)", pages_after)
+            self.assertIn("Stack quickstart and lookup index", pages_after)
             self.assertIn("<h2>How mprovenAI works</h2>", pages_after)
             self.assertIn("<h2>Verification pipeline</h2>", pages_after)
             self.assertIn("Project overview (2-minute guide)", pages_after)
@@ -268,6 +356,7 @@ class ArtifactHygieneTests(unittest.TestCase):
             "artifacts/plain-english-overview.md",
             "artifacts/compute-cloud-routing.md",
             "artifacts/tested-model-dossiers.md",
+            "artifacts/stack-quickstart.md",
         ):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIsNone(
@@ -325,6 +414,66 @@ class ArtifactHygieneTests(unittest.TestCase):
 
         two_ai_re = re.compile(r"\btwo[- ]ai\b", re.IGNORECASE)
         self.assertIsNone(two_ai_re.search(dossier_text))
+
+    def test_stack_quickstart_exists_and_is_linked_outside_auto_sync(self) -> None:
+        quickstart = ROOT / "artifacts" / "stack-quickstart.md"
+        self.assertTrue(quickstart.is_file())
+        quickstart_text = quickstart.read_text(encoding="utf-8")
+        self.assertIn("art-017-portfolio-examples-quickstart", quickstart_text)
+        self.assertIn("Model, Role & Skill Lookup Index", quickstart_text)
+        self.assertIn("Local RTX 5090", quickstart_text)
+        self.assertIn("Cloud pool", quickstart_text)
+        self.assertIn("By role", quickstart_text)
+        self.assertIn("By skill", quickstart_text)
+        self.assertIn("pending live cloud run", quickstart_text)
+        self.assertIn("--endpoint", quickstart_text)
+        self.assertIn("--api-key-env", quickstart_text)
+        self.assertIn("--models", quickstart_text)
+        self.assertIn("--compare-skill", quickstart_text)
+        self.assertIn("--markdown-out", quickstart_text)
+        self.assertIn("--demo", quickstart_text)
+        self.assertIn("--init-ratchet", quickstart_text)
+        self.assertIn("--strict", quickstart_text)
+        self.assertIn("action.yml", quickstart_text)
+        self.assertIn("muse-glimmer-1.5:latest", quickstart_text)
+        self.assertIn("qwen3.8:27b", quickstart_text)
+        self.assertIn("qwen3:8b", quickstart_text)
+        self.assertIn("qwen2.5:14b", quickstart_text)
+        self.assertIn("devstral:24b", quickstart_text)
+        self.assertIn("gpt-oss:20b", quickstart_text)
+        self.assertIn("cloud_cohere_compat", quickstart_text)
+        self.assertIn("cloud_groq_fast", quickstart_text)
+        self.assertIn("paired-canary-bench v0.1.1", quickstart_text)
+        self.assertIn("eval_sweep", quickstart_text)
+        self.assertIn("zero-token-gates", quickstart_text)
+        self.assertIn("v0.1.1", quickstart_text)
+
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("artifacts/stack-quickstart.md", readme)
+        self.assertIn("artifacts/stack-quickstart.md", pages)
+
+        snapshot = _marked_block(
+            readme,
+            sync_portfolio.README_START,
+            sync_portfolio.README_END,
+        )
+        cards = _marked_block(
+            pages,
+            sync_portfolio.CARDS_START,
+            sync_portfolio.CARDS_END,
+        )
+        footer = _marked_block(
+            pages,
+            sync_portfolio.FOOTER_START,
+            sync_portfolio.FOOTER_END,
+        )
+        self.assertNotIn("stack-quickstart.md", snapshot)
+        self.assertNotIn("stack-quickstart.md", cards)
+        self.assertNotIn("stack-quickstart.md", footer)
+
+        two_ai_re = re.compile(r"\btwo[- ]ai\b", re.IGNORECASE)
+        self.assertIsNone(two_ai_re.search(quickstart_text))
 
     def test_pages_includes_social_and_canonical_metadata(self) -> None:
         pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")

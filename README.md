@@ -8,7 +8,7 @@ Built by Mark Provenzano, systems architect; previously scaled and exited a $1.8
 
 ## What mprovenAI does
 
-New to the project? Read the [2-minute overview](artifacts/plain-english-overview.md).
+New to the project? Read the [2-minute overview](artifacts/plain-english-overview.md). To run the three public repos, open the [60-second stack quickstart](artifacts/stack-quickstart.md).
 
 - **Start from a basic plan:** Describe what you want to build and mprovenAI breaks the work into small, verifiable task slices with clear boundaries.
 - **Route every slice dynamically:** Using live empirical telemetry and RL/ML routing, the system selects the best model, role, skills, and tools for each slice from local GPU hardware and cloud pools spanning hundreds of candidate models.
@@ -75,6 +75,7 @@ flowchart LR
 ## Public artifacts
 
 - [`artifacts/plain-english-overview.md`](artifacts/plain-english-overview.md) — 2-minute overview of what mprovenAI does, how it routes and verifies work across local GPU and cloud model pools, and everyday translations for the technical terms used in this repo.
+- [`artifacts/stack-quickstart.md`](artifacts/stack-quickstart.md) — 60-second Try the Stack guide plus a Model, Role & Skill Lookup Index covering the local RTX 5090 paired-canary-bench v0.1.1 matrix and cataloged cloud pool slots.
 - [`artifacts/compute-cloud-routing.md`](artifacts/compute-cloud-routing.md) — Dynamic compute cloud & headroom-aware routing across local GPU hardware and multi-provider cloud pools, with cross-host canonical lineage and a synthetic route decision.
 - [`artifacts/eval-sweep-scorecard.md`](artifacts/eval-sweep-scorecard.md) — mprovenAI v0.1.0 (`587ff50` / `c4eac59`) executive summary for 1,366 verified runs, plus the historical PR #143 (`17450ec`) per-slot Cloud Golden Benchmark receipt.
 - [`artifacts/three-skill-starter-pack.md`](artifacts/three-skill-starter-pack.md) — Three sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.
@@ -82,6 +83,7 @@ flowchart LR
 - [`artifacts/poisoned-canary-kit.md`](artifacts/poisoned-canary-kit.md) — Paired clean+poisoned canary kit, shadow-mode gate-ratchet promotion criteria, and verifier-bias metrics.
 - [`artifacts/tested-model-dossiers.md`](artifacts/tested-model-dossiers.md) — Verified RTX 5090 six-model paired-canary-bench v0.1.1 dossiers with baseline vs skill-assisted catch, false-positive, compliance, lift, latency, and local-pool routing notes.
 - [paired-canary-bench](https://github.com/markprovenzano/paired-canary-bench) (release [v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1)) — Zero-dependency CLI for running 12 paired poisoned/clean code-review canaries and measuring `--compare-skill` lift against local Ollama or any OpenAI-compatible API. v0.1.1 ships 71 offline tests, 94% branch coverage, a `--models` matrix runner, and `--markdown-out` scorecard export.
+- [zero-token-gates](https://github.com/markprovenzano/zero-token-gates) (release [v0.1.1](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.1)) — Standalone zero-dependency Python 3.11+ deterministic static verification gate CLI. v0.1.1 ships `--demo`, `--init-ratchet`, `--strict`, a composite `action.yml`, 70 offline tests, and 92% branch coverage.
 - [Request a benchmark](https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml) — Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.
 - [GitHub Pages](https://markprovenzano.github.io/markprovenzano/) — Portfolio landing page with the live v0.1.0 snapshot, architecture flow, and artifact links.
 
