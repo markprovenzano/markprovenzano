@@ -28,6 +28,14 @@ RAW_TOKEN_PATTERNS = (
 )
 
 
+def _marked_block(text: str, start: str, end: str) -> str:
+    start_at = text.find(start)
+    end_at = text.find(end)
+    if start_at < 0 or end_at < 0 or end_at < start_at:
+        raise AssertionError(f"Missing auto-sync markers: {start} / {end}")
+    return text[start_at : end_at + len(end)]
+
+
 def extra_forbidden_substrings() -> tuple[str, ...]:
     """Construct additional forbidden substrings without storing literals."""
     return (
@@ -98,10 +106,11 @@ def synthetic_bundle() -> dict:
 class ArtifactHygieneTests(unittest.TestCase):
     def test_all_artifacts_pass_sanitization_rules(self) -> None:
         artifact_files = sorted((ROOT / "artifacts").glob("*.md"))
-        self.assertGreaterEqual(len(artifact_files), 6)
+        self.assertGreaterEqual(len(artifact_files), 7)
         self.assertIn(ROOT / "artifacts" / "poisoned-canary-kit.md", artifact_files)
         self.assertIn(ROOT / "artifacts" / "plain-english-overview.md", artifact_files)
         self.assertIn(ROOT / "artifacts" / "compute-cloud-routing.md", artifact_files)
+        self.assertIn(ROOT / "artifacts" / "tested-model-dossiers.md", artifact_files)
 
         for path in artifact_files:
             text = path.read_text(encoding="utf-8")
@@ -125,6 +134,8 @@ class ArtifactHygieneTests(unittest.TestCase):
         self.assertIn("artifacts/plain-english-overview.md", pages_links)
         self.assertIn("artifacts/compute-cloud-routing.md", readme_links)
         self.assertIn("artifacts/compute-cloud-routing.md", pages_links)
+        self.assertIn("artifacts/tested-model-dossiers.md", readme_links)
+        self.assertIn("artifacts/tested-model-dossiers.md", pages_links)
 
         for rel in sorted(readme_links | pages_links):
             target = ROOT / rel
@@ -139,6 +150,7 @@ class ArtifactHygieneTests(unittest.TestCase):
         ):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(bench_url, text, f"Missing paired-canary-bench link in {rel}")
+            self.assertIn("v0.1.1", text, f"Missing paired-canary-bench v0.1.1 reference in {rel}")
 
     def test_sync_preserves_poisoned_canary_link_and_manual_sections(self) -> None:
         bench_url = "https://github.com/markprovenzano/paired-canary-bench"
@@ -160,6 +172,10 @@ class ArtifactHygieneTests(unittest.TestCase):
                 repo / "artifacts" / "poisoned-canary-kit.md",
             )
             shutil.copy(
+                ROOT / "artifacts" / "tested-model-dossiers.md",
+                repo / "artifacts" / "tested-model-dossiers.md",
+            )
+            shutil.copy(
                 ROOT / "artifacts" / "three-skill-starter-pack.md",
                 repo / "artifacts" / "three-skill-starter-pack.md",
             )
@@ -179,6 +195,9 @@ class ArtifactHygieneTests(unittest.TestCase):
             canary_kit_before = (
                 repo / "artifacts" / "poisoned-canary-kit.md"
             ).read_text(encoding="utf-8")
+            dossiers_before = (
+                repo / "artifacts" / "tested-model-dossiers.md"
+            ).read_text(encoding="utf-8")
             starter_pack_before = (
                 repo / "artifacts" / "three-skill-starter-pack.md"
             ).read_text(encoding="utf-8")
@@ -194,6 +213,9 @@ class ArtifactHygieneTests(unittest.TestCase):
             canary_kit_after = (
                 repo / "artifacts" / "poisoned-canary-kit.md"
             ).read_text(encoding="utf-8")
+            dossiers_after = (
+                repo / "artifacts" / "tested-model-dossiers.md"
+            ).read_text(encoding="utf-8")
             starter_pack_after = (
                 repo / "artifacts" / "three-skill-starter-pack.md"
             ).read_text(encoding="utf-8")
@@ -203,9 +225,11 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertEqual(overview_after, overview_before)
             self.assertEqual(compute_cloud_after, compute_cloud_before)
             self.assertEqual(canary_kit_after, canary_kit_before)
+            self.assertEqual(dossiers_after, dossiers_before)
             self.assertEqual(starter_pack_after, starter_pack_before)
 
             self.assertIn("artifacts/poisoned-canary-kit.md", readme_after)
+            self.assertIn("artifacts/tested-model-dossiers.md", readme_after)
             self.assertIn("artifacts/plain-english-overview.md", readme_after)
             self.assertIn("artifacts/compute-cloud-routing.md", readme_after)
             self.assertIn(bench_url, readme_after)
@@ -215,15 +239,17 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(sync_portfolio.README_START, readme_after)
             self.assertIn(sync_portfolio.README_END, readme_after)
             self.assertIn("artifacts/poisoned-canary-kit.md", pages_after)
+            self.assertIn("artifacts/tested-model-dossiers.md", pages_after)
             self.assertIn("artifacts/plain-english-overview.md", pages_after)
             self.assertIn("artifacts/compute-cloud-routing.md", pages_after)
             self.assertIn(bench_url, pages_after)
-            self.assertIn("Paired canary bench (v0.1.0)", pages_after)
+            self.assertIn("Paired canary bench (v0.1.1)", pages_after)
             self.assertIn("<h2>How mprovenAI works</h2>", pages_after)
             self.assertIn("<h2>Verification pipeline</h2>", pages_after)
             self.assertIn("Project overview (2-minute guide)", pages_after)
             self.assertIn("Dynamic compute cloud", pages_after)
             self.assertIn("Poisoned canary kit", pages_after)
+            self.assertIn("Tested model dossiers", pages_after)
             self.assertIn("<h2>Featured artifacts</h2>", pages_after)
             self.assertIn(sync_portfolio.CARDS_START, pages_after)
             self.assertIn(sync_portfolio.CARDS_END, pages_after)
@@ -241,12 +267,64 @@ class ArtifactHygieneTests(unittest.TestCase):
             "docs/index.html",
             "artifacts/plain-english-overview.md",
             "artifacts/compute-cloud-routing.md",
+            "artifacts/tested-model-dossiers.md",
         ):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIsNone(
                 two_ai_re.search(text),
                 f"Hardcoded Two-AI phrasing found in {rel}",
             )
+
+    def test_tested_model_dossiers_exist_and_are_linked_outside_auto_sync(self) -> None:
+        dossier = ROOT / "artifacts" / "tested-model-dossiers.md"
+        self.assertTrue(dossier.is_file())
+        dossier_text = dossier.read_text(encoding="utf-8")
+        self.assertIn("art-018-tested-model-dossiers", dossier_text)
+        self.assertIn("--models", dossier_text)
+        self.assertIn("--compare-skill", dossier_text)
+        self.assertIn("--max-tokens 2048", dossier_text)
+        self.assertIn("muse-glimmer-1.5:latest", dossier_text)
+        self.assertIn("qwen3.8:27b", dossier_text)
+        self.assertIn("qwen3:8b", dossier_text)
+        self.assertIn("qwen2.5:14b", dossier_text)
+        self.assertIn("devstral:24b", dossier_text)
+        self.assertIn("gpt-oss:20b", dossier_text)
+
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        canary_kit = (ROOT / "artifacts" / "poisoned-canary-kit.md").read_text(encoding="utf-8")
+
+        self.assertIn("artifacts/tested-model-dossiers.md", readme)
+        self.assertIn("artifacts/tested-model-dossiers.md", pages)
+        self.assertIn("tested-model-dossiers.md", canary_kit)
+
+        snapshot = _marked_block(
+            readme,
+            sync_portfolio.README_START,
+            sync_portfolio.README_END,
+        )
+        cards = _marked_block(
+            pages,
+            sync_portfolio.CARDS_START,
+            sync_portfolio.CARDS_END,
+        )
+        footer = _marked_block(
+            pages,
+            sync_portfolio.FOOTER_START,
+            sync_portfolio.FOOTER_END,
+        )
+        self.assertNotIn("tested-model-dossiers.md", snapshot)
+        self.assertNotIn("tested-model-dossiers.md", cards)
+        self.assertNotIn("tested-model-dossiers.md", footer)
+        self.assertIn(sync_portfolio.README_START, readme)
+        self.assertIn(sync_portfolio.README_END, readme)
+        self.assertIn(sync_portfolio.CARDS_START, pages)
+        self.assertIn(sync_portfolio.CARDS_END, pages)
+        self.assertIn(sync_portfolio.FOOTER_START, pages)
+        self.assertIn(sync_portfolio.FOOTER_END, pages)
+
+        two_ai_re = re.compile(r"\btwo[- ]ai\b", re.IGNORECASE)
+        self.assertIsNone(two_ai_re.search(dossier_text))
 
     def test_pages_includes_social_and_canonical_metadata(self) -> None:
         pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")

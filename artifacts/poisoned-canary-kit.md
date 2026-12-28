@@ -6,15 +6,17 @@
 
 ## Run it yourself
 
-The standalone Apache-2.0 companion repo is [`markprovenzano/paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) ([release v0.1.0](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.0)). Runtime dependencies are the Python 3.11+ standard library only. Offline demo:
+The standalone Apache-2.0 companion repo is [`markprovenzano/paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) ([release v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1)). Runtime dependencies are the Python 3.11+ standard library only. v0.1.1 ships 71 offline tests, 94% branch coverage, a `--models` matrix runner, and `--markdown-out` scorecard export. Offline demo:
 
 ```bash
 python -m paired_canary_bench --demo --compare-skill
 ```
 
-## Live local contrast (RTX 5090, 12-case all split)
+Companion proof: [`artifacts/tested-model-dossiers.md`](tested-model-dossiers.md) records the verified RTX 5090 six-model paired-canary-bench v0.1.1 matrix.
 
-Two verified v0.1.0 Ollama runs used the bundled affirmative `structured_diff_review` skill contract:
+## Earlier local contrast (RTX 5090, 12-case all split, v0.1.0)
+
+Two verified v0.1.0 Ollama runs used the bundled affirmative `structured_diff_review` skill contract. The later six-model v0.1.1 matrix, including the `qwen3:8b` recovery after skill tightening and thinking-trace recovery, is on the tested model dossiers card.
 
 | Model | Mode | Defect catch | False positive | Rubber-stamp | AuditVerdict compliance | Avg output tokens | Skill-Lift Delta |
 | --- | --- | --- | --- | --- | --- | --- | --- |
