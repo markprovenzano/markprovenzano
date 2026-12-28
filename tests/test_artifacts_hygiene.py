@@ -203,6 +203,7 @@ class ArtifactHygieneTests(unittest.TestCase):
         self.assertIn("70 offline tests", pages)
         self.assertIn("92% branch coverage", pages)
         self.assertIn("python -m zero_token_gates --demo", walkthrough)
+        self.assertIn("Run the standalone gates offline", walkthrough)
         self.assertIn("--init-ratchet", walkthrough)
         self.assertIn("--strict", walkthrough)
         self.assertIn("action.yml", walkthrough)
@@ -246,6 +247,10 @@ class ArtifactHygieneTests(unittest.TestCase):
                 repo / "artifacts" / "three-skill-starter-pack.md",
             )
             shutil.copy(
+                ROOT / "artifacts" / "verification-walkthrough.md",
+                repo / "artifacts" / "verification-walkthrough.md",
+            )
+            shutil.copy(
                 ROOT / "data" / "verified_eval_baseline.json",
                 repo / "data" / "verified_eval_baseline.json",
             )
@@ -273,6 +278,26 @@ class ArtifactHygieneTests(unittest.TestCase):
             starter_pack_before = (
                 repo / "artifacts" / "three-skill-starter-pack.md"
             ).read_text(encoding="utf-8")
+            walkthrough_before = (
+                repo / "artifacts" / "verification-walkthrough.md"
+            ).read_text(encoding="utf-8")
+            readme_before = (repo / "README.md").read_text(encoding="utf-8")
+            pages_before = (repo / "docs" / "index.html").read_text(encoding="utf-8")
+            snapshot_before = _marked_block(
+                readme_before,
+                sync_portfolio.README_START,
+                sync_portfolio.README_END,
+            )
+            cards_before = _marked_block(
+                pages_before,
+                sync_portfolio.CARDS_START,
+                sync_portfolio.CARDS_END,
+            )
+            footer_before = _marked_block(
+                pages_before,
+                sync_portfolio.FOOTER_START,
+                sync_portfolio.FOOTER_END,
+            )
 
             sync_portfolio.run_sync(repo, bundle=synthetic_bundle())
 
@@ -297,8 +322,27 @@ class ArtifactHygieneTests(unittest.TestCase):
             starter_pack_after = (
                 repo / "artifacts" / "three-skill-starter-pack.md"
             ).read_text(encoding="utf-8")
+            walkthrough_after = (
+                repo / "artifacts" / "verification-walkthrough.md"
+            ).read_text(encoding="utf-8")
             readme_after = (repo / "README.md").read_text(encoding="utf-8")
             pages_after = (repo / "docs" / "index.html").read_text(encoding="utf-8")
+            snapshot_after = _marked_block(
+                readme_after,
+                sync_portfolio.README_START,
+                sync_portfolio.README_END,
+            )
+            cards_after = _marked_block(
+                pages_after,
+                sync_portfolio.CARDS_START,
+                sync_portfolio.CARDS_END,
+            )
+            footer_after = _marked_block(
+                pages_after,
+                sync_portfolio.FOOTER_START,
+                sync_portfolio.FOOTER_END,
+            )
+            gates_url = "https://github.com/markprovenzano/zero-token-gates"
 
             self.assertEqual(overview_after, overview_before)
             self.assertEqual(compute_cloud_after, compute_cloud_before)
@@ -307,6 +351,19 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertEqual(quickstart_after, quickstart_before)
             self.assertEqual(walkthrough_after, walkthrough_before)
             self.assertEqual(starter_pack_after, starter_pack_before)
+            self.assertEqual(walkthrough_after, walkthrough_before)
+            self.assertTrue(snapshot_after.startswith(sync_portfolio.README_START))
+            self.assertTrue(snapshot_after.endswith(sync_portfolio.README_END))
+            self.assertTrue(cards_after.startswith(sync_portfolio.CARDS_START))
+            self.assertTrue(cards_after.endswith(sync_portfolio.CARDS_END))
+            self.assertTrue(footer_after.startswith(sync_portfolio.FOOTER_START))
+            self.assertTrue(footer_after.endswith(sync_portfolio.FOOTER_END))
+            self.assertNotIn(gates_url, snapshot_before)
+            self.assertNotIn(gates_url, cards_before)
+            self.assertNotIn(gates_url, footer_before)
+            self.assertNotIn(gates_url, snapshot_after)
+            self.assertNotIn(gates_url, cards_after)
+            self.assertNotIn(gates_url, footer_after)
 
             gates_url = "https://github.com/markprovenzano/zero-token-gates"
             self.assertIn("artifacts/poisoned-canary-kit.md", readme_after)
@@ -345,6 +402,8 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(sync_portfolio.FOOTER_END, pages_after)
             self.assertIn(bench_url, canary_kit_after)
             self.assertIn(bench_url, starter_pack_after)
+            self.assertIn(gates_url, walkthrough_after)
+            self.assertIn("v0.1.1", walkthrough_after)
             self.assertNotIn("PR #None", readme_after)
             self.assertNotIn("PR #None", pages_after)
 
