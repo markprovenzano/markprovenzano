@@ -8,7 +8,9 @@ Built by Mark Provenzano, systems architect; previously scaled and exited a $1.8
 
 ## What mprovenAI does
 
-New to the project? Read the [2-minute overview](artifacts/plain-english-overview.md). To run the three public repos, open the [60-second stack quickstart](artifacts/stack-quickstart.md).
+![RTX 5090 paired-canary-bench chart comparing baseline and skill-assisted defect catch for six local models, with lift and false-positive callouts.](docs/assets/rtx5090-skill-lift.svg)
+
+New to the project? Read the [2-minute overview](artifacts/plain-english-overview.md). To run the three public repos, open the [60-second stack quickstart](artifacts/stack-quickstart.md). The interactive [GitHub Pages dashboard](https://markprovenzano.github.io/markprovenzano/) has the same chart plus a filterable model, role, and skill explorer.
 
 - **Start from a basic plan:** Describe what you want to build and mprovenAI breaks the work into small, verifiable task slices with clear boundaries.
 - **Route every slice dynamically:** Using live empirical telemetry and RL/ML routing, the system selects the best model, role, skills, and tools for each slice from local GPU hardware and cloud pools spanning hundreds of candidate models.
@@ -83,7 +85,7 @@ flowchart LR
 - [`artifacts/poisoned-canary-kit.md`](artifacts/poisoned-canary-kit.md) — Paired clean+poisoned canary kit, shadow-mode gate-ratchet promotion criteria, and verifier-bias metrics.
 - [`artifacts/tested-model-dossiers.md`](artifacts/tested-model-dossiers.md) — Verified RTX 5090 six-model paired-canary-bench v0.1.1 dossiers with baseline vs skill-assisted catch, false-positive, compliance, lift, latency, and local-pool routing notes.
 - [`artifacts/open-weight-model-radar.md`](artifacts/open-weight-model-radar.md) — RTX 5090 and open-weight model radar: read-only `discover-trending` scout, 3-step graduation path, verified 32 GB leaderboard baseline, and next-candidate intake.
-- [paired-canary-bench](https://github.com/markprovenzano/paired-canary-bench) (release [v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1)) — Zero-dependency CLI for running 12 paired poisoned/clean code-review canaries and measuring `--compare-skill` lift against local Ollama or any OpenAI-compatible API. v0.1.1 ships 71 offline tests, 94% branch coverage, a `--models` matrix runner, and `--markdown-out` scorecard export.
+- [paired-canary-bench](https://github.com/markprovenzano/paired-canary-bench) (release [v0.1.2](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.2)) — Zero-dependency CLI for running 12 paired poisoned/clean code-review canaries and measuring `--compare-skill` lift against local Ollama or any OpenAI-compatible API. v0.1.2 ships 79 offline tests, 94% branch coverage, request pacing, and transport-error isolation. The published six-model RTX 5090 matrix remains the [v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1) run.
 - [zero-token-gates](https://github.com/markprovenzano/zero-token-gates) (release [v0.1.2](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.2), [GitHub Marketplace](https://github.com/marketplace/actions/zero-token-gates)) — Standalone zero-dependency Python 3.11+ deterministic static verification gate CLI. v0.1.2 ships `--demo`, `--init-ratchet`, `--strict`, a composite `action.yml` (`uses: markprovenzano/zero-token-gates@v0.1.2`), 71 offline tests, and 92% branch coverage.
 - [Request a benchmark](https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml) — Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.
 - [GitHub Pages](https://markprovenzano.github.io/markprovenzano/) — Portfolio landing page with the live v0.1.0 snapshot, architecture flow, and artifact links.
