@@ -7,6 +7,7 @@
   <meta name="description" content="Mark Provenzano builds mprovenAI, an Apache-2.0 deterministic multi-agent OS. Verified snapshot v0.1.0 / 587ff50.">
   <link rel="canonical" href="https://markprovenzano.github.io/markprovenzano/">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f5c4c'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='700' fill='%23fffdf8'%3EMP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/dashboard.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mark Provenzano — mprovenAI">
   <meta property="og:description" content="Dynamic multi-model routing, deterministic zero-token gates, paired canaries, and a derived SQLite eval warehouse so agent reliability is measured, not assumed.">
@@ -15,190 +16,6 @@
   <meta name="twitter:creator" content="@markprovenzano8">
   <meta name="twitter:title" content="Mark Provenzano — mprovenAI">
   <meta name="twitter:description" content="Dynamic multi-model routing, deterministic zero-token gates, paired canaries, and a derived SQLite eval warehouse so agent reliability is measured, not assumed.">
-  <style>
-    :root {
-      --bg: #f4f1ea;
-      --ink: #1b1a17;
-      --muted: #4a4740;
-      --card: #fffdf8;
-      --line: #d7d0c3;
-      --accent: #0f5c4c;
-      --accent-ink: #ffffff;
-      --chip: #e7efe9;
-      --shadow: 0 10px 30px rgba(27, 26, 23, 0.08);
-    }
-
-    * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: var(--bg);
-      font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      line-height: 1.55;
-    }
-
-    a { color: var(--accent); }
-
-    a:focus-visible,
-    .btn:focus-visible {
-      outline: 3px solid #c9842a;
-      outline-offset: 3px;
-    }
-
-    .wrap {
-      width: min(1080px, calc(100% - 2rem));
-      margin: 0 auto;
-    }
-
-    header.hero {
-      padding: 3.5rem 0 2.5rem;
-    }
-
-    .kicker {
-      margin: 0 0 0.75rem;
-      color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0 0 0.75rem;
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-    }
-
-    .lede {
-      margin: 0 0 1.5rem;
-      max-width: 46rem;
-      color: var(--muted);
-      font-size: 1.15rem;
-    }
-
-    .cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-    }
-
-    .btn {
-      display: inline-block;
-      padding: 0.75rem 1.05rem;
-      border: 2px solid var(--accent);
-      border-radius: 999px;
-      background: var(--card);
-      color: var(--accent);
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .btn.primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
-
-    section { padding: 1.5rem 0 2.25rem; }
-
-    h2 {
-      margin: 0 0 1rem;
-      font-size: 1.45rem;
-    }
-
-    .note {
-      margin: 0 0 1rem;
-      color: var(--muted);
-    }
-
-    .cards,
-    .flow,
-    .plain-steps,
-    .artifacts {
-      display: grid;
-      gap: 1rem;
-    }
-
-    .cards { grid-template-columns: repeat(4, 1fr); }
-    .flow { grid-template-columns: repeat(4, 1fr); }
-    .plain-steps { grid-template-columns: repeat(3, 1fr); }
-    .artifacts { grid-template-columns: repeat(2, 1fr); }
-
-    .card,
-    .step,
-    .artifact {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: var(--shadow);
-      padding: 1.1rem 1.15rem;
-    }
-
-    .card strong,
-    .step strong {
-      display: block;
-      margin-bottom: 0.35rem;
-      font-size: 1.05rem;
-    }
-
-    .card span,
-    .step span,
-    .artifact p {
-      color: var(--muted);
-    }
-
-    .step-num {
-      display: inline-block;
-      margin-bottom: 0.55rem;
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      background: var(--chip);
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .artifact h3 {
-      margin: 0 0 0.4rem;
-      font-size: 1.05rem;
-    }
-
-    .artifact a {
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    footer {
-      padding: 2rem 0 2.5rem;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-    }
-
-    footer nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.85rem 1.15rem;
-      margin-bottom: 0.85rem;
-    }
-
-    footer a { font-weight: 700; text-decoration: none; }
-
-    @media (max-width: 900px) {
-      .cards,
-      .flow { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 640px) {
-      header.hero { padding-top: 2.25rem; }
-      .cards,
-      .flow,
-      .plain-steps,
-      .artifacts { grid-template-columns: 1fr; }
-    }
-  </style>
 </head>
 <body>
   <header class="hero">
@@ -273,6 +90,134 @@
       </div>
     </section>
 
+    <section id="installable-stack">
+      <div class="wrap">
+        <h2>Installable stack</h2>
+        <p class="note">Three public commands cover the portable gates, the paired canaries, and the compute-cloud catalog. Each one stays offline or read-only.</p>
+        <div class="stack-strip">
+          <article class="stack-card">
+            <span class="meta">v0.1.2 • GitHub Marketplace Action</span>
+            <strong>zero-token-gates</strong>
+            <p>7 offline gates, 71 tests, 92% coverage. Composite action.yml uses: markprovenzano/zero-token-gates@v0.1.2.</p>
+            <code>python -m zero_token_gates --demo</code>
+            <div class="stack-actions">
+              <button type="button" class="copy-btn" data-copy="python -m zero_token_gates --demo">Copy command</button>
+              <a class="btn" href="https://github.com/marketplace/actions/zero-token-gates">Marketplace</a>
+            </div>
+          </article>
+          <article class="stack-card">
+            <span class="meta">v0.1.2 • Paired Canary CLI</span>
+            <strong>paired-canary-bench</strong>
+            <p>12 paired cases, 79 tests, 94% coverage, rate-limit and transport-error isolation. The six-model RTX 5090 matrix below was measured on v0.1.1.</p>
+            <code>python -m paired_canary_bench --demo --compare-skill</code>
+            <div class="stack-actions">
+              <button type="button" class="copy-btn" data-copy="python -m paired_canary_bench --demo --compare-skill">Copy command</button>
+              <a class="btn" href="https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.2">Release v0.1.2</a>
+            </div>
+          </article>
+          <article class="stack-card">
+            <span class="meta">Dynamic Multi-Model Compute Cloud</span>
+            <strong>mprovenAI</strong>
+            <p>Verification OS for catalog-selected routing across local GPU hardware and cloud pools.</p>
+            <code>python -m adapters.cli doctor --compute-cloud</code>
+            <div class="stack-actions">
+              <button type="button" class="copy-btn" data-copy="python -m adapters.cli doctor --compute-cloud">Copy command</button>
+              <a class="btn" href="https://github.com/markprovenzano/mprovenAI">Open repo</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmark-explorer">
+      <div class="wrap">
+        <h2>Model, role and skill explorer</h2>
+        <p class="note">
+          Local RTX 5090 rows come from the verified paired-canary-bench v0.1.1 six-model matrix.
+          Cloud rows keep mprovenAI eval_sweep receipts separate. Unmeasured cloud paired-canary-bench cells stay marked Pending live cloud run.
+        </p>
+        <figure class="chart-frame">
+          <img src="assets/rtx5090-skill-lift.svg" alt="RTX 5090 paired-canary-bench chart comparing baseline and skill-assisted defect catch for six local models, with lift and false-positive callouts." width="980" height="548">
+        </figure>
+        <div class="explorer">
+          <div class="tablist" role="tablist" aria-label="Explorer views">
+            <button type="button" class="tab" role="tab" data-tab="leaderboard" aria-selected="true" aria-controls="panel-leaderboard">Models Leaderboard</button>
+            <button type="button" class="tab" role="tab" data-tab="lookup" aria-selected="false" aria-controls="panel-lookup">By Role &amp; Skill Matrix</button>
+          </div>
+
+          <div id="panel-leaderboard" role="tabpanel">
+            <div class="toolbar">
+              <label>Pool
+                <select id="filter-pool">
+                  <option value="all">All</option>
+                  <option value="local">Local RTX 5090</option>
+                  <option value="cloud">Cloud Pool</option>
+                </select>
+              </label>
+              <label>Role
+                <select id="filter-role">
+                  <option value="all">All roles</option>
+                  <option value="drafter">Drafter</option>
+                  <option value="critic">Critic / Reviewer</option>
+                  <option value="fast-screener">Fast Screener</option>
+                  <option value="second-lineage">Independent Second Lineage</option>
+                  <option value="secondary">Secondary / Gated</option>
+                </select>
+              </label>
+              <label>Skill
+                <select id="filter-skill">
+                  <option value="all">All skills</option>
+                  <option value="structured_diff_review">structured_diff_review</option>
+                  <option value="adversarial-challenge">adversarial-challenge</option>
+                  <option value="skill.paired_canary_review">skill.paired_canary_review</option>
+                  <option value="skill.deterministic_gate_preflight">skill.deterministic_gate_preflight</option>
+                  <option value="skill.atomic_diff_auto_revert">skill.atomic_diff_auto_revert</option>
+                </select>
+              </label>
+              <label>Search
+                <input id="filter-search" type="search" placeholder="Model, slot, or note">
+              </label>
+            </div>
+            <div class="table-scroll">
+              <table class="leaderboard">
+                <thead>
+                  <tr>
+                    <th><button type="button" class="sort-btn" data-sort="id">Model / slot</button></th>
+                    <th><button type="button" class="sort-btn" data-sort="skillCatch">Defect Catch</button></th>
+                    <th><button type="button" class="sort-btn" data-sort="fp">False Positive</button></th>
+                    <th><button type="button" class="sort-btn" data-sort="lift">Skill Lift</button></th>
+                    <th><button type="button" class="sort-btn" data-sort="latencyMs">Latency</button></th>
+                    <th>Roles</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="panel-lookup" role="tabpanel" hidden>
+            <p class="note">Click a role or skill to see the empirically recommended local RTX 5090 and cloud pool slots, the measured evidence, and what is still pending.</p>
+            <div class="chip-row" aria-label="Roles">
+              <button type="button" class="chip-btn" data-kind="role" data-lookup="drafter" aria-pressed="false">Drafter</button>
+              <button type="button" class="chip-btn" data-kind="role" data-lookup="critic" aria-pressed="true">Critic / Reviewer</button>
+              <button type="button" class="chip-btn" data-kind="role" data-lookup="fast-screener" aria-pressed="false">Fast Screener</button>
+              <button type="button" class="chip-btn" data-kind="role" data-lookup="second-lineage" aria-pressed="false">Independent Second Lineage</button>
+              <button type="button" class="chip-btn" data-kind="role" data-lookup="secondary" aria-pressed="false">Secondary / Gated</button>
+            </div>
+            <div class="chip-row" aria-label="Skills">
+              <button type="button" class="chip-btn" data-kind="skill" data-lookup="structured_diff_review" aria-pressed="false">structured_diff_review</button>
+              <button type="button" class="chip-btn" data-kind="skill" data-lookup="adversarial-challenge" aria-pressed="false">adversarial-challenge</button>
+              <button type="button" class="chip-btn" data-kind="skill" data-lookup="skill.paired_canary_review" aria-pressed="false">skill.paired_canary_review</button>
+              <button type="button" class="chip-btn" data-kind="skill" data-lookup="skill.deterministic_gate_preflight" aria-pressed="false">skill.deterministic_gate_preflight</button>
+              <button type="button" class="chip-btn" data-kind="skill" data-lookup="skill.atomic_diff_auto_revert" aria-pressed="false">skill.atomic_diff_auto_revert</button>
+            </div>
+            <div id="lookup-detail"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section>
       <div class="wrap">
         <h2>Verification pipeline</h2>
@@ -304,55 +249,68 @@
     <section>
       <div class="wrap">
         <h2>Featured artifacts</h2>
-        <div class="artifacts">
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/plain-english-overview.md">Project overview (2-minute guide)</a></h3>
-            <p>Quick introduction to what mprovenAI does, how dynamic multi-model routing and verification work, and everyday translations for technical terms.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/stack-quickstart.md">Stack quickstart and lookup index</a></h3>
-            <p>60-second Try the Stack guide plus a Model, Role and Skill Lookup Index for local RTX 5090 slots and cataloged cloud pool slots.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/compute-cloud-routing.md">Dynamic compute cloud</a></h3>
-            <p>Headroom-aware routing across local GPU hardware and cloud pools, cross-host canonical lineage, and independent review enforcement.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/eval-sweep-scorecard.md">Eval sweep scorecard</a></h3>
-            <p>v0.1.0 executive summary for 1,366 verified runs, with the historical PR #143 per-slot receipt retained below.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/three-skill-starter-pack.md">Three-skill starter pack</a></h3>
-            <p>Sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/verification-walkthrough.md">Verification walkthrough</a></h3>
-            <p>60-second reproducible verification guide and SQL/canary proof receipts for grant and credit review.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/poisoned-canary-kit.md">Poisoned canary kit</a></h3>
-            <p>Paired clean and poisoned canary contracts, shadow-mode gate-ratchet criteria, and verifier-bias metrics.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/tested-model-dossiers.md">Tested model dossiers</a></h3>
-            <p>Verified RTX 5090 six-model paired-canary-bench v0.1.1 matrix with baseline vs skill-assisted catch, false-positive, compliance, lift, and local-pool routing notes.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/open-weight-model-radar.md">Open-weight model radar</a></h3>
-            <p>Read-only RTX 5090 discover-trending scout, 3-step graduation path, verified 32 GB leaderboard baseline, and next-candidate intake.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/paired-canary-bench">Paired canary bench (v0.1.1)</a></h3>
-            <p>Standalone stdlib CLI with 12 paired poisoned/clean diffs, --compare-skill measurement, 71 offline tests, 94% branch coverage, a --models matrix runner, and --markdown-out scorecard export.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/zero-token-gates">Zero-token gates (v0.1.2)</a></h3>
-            <p>Standalone zero-dependency Python 3.11+ deterministic gate CLI with --demo, --init-ratchet, --strict, composite action.yml (uses: markprovenzano/zero-token-gates@v0.1.2), 71 offline tests, and 92% branch coverage. Marketplace listing: <a href="https://github.com/marketplace/actions/zero-token-gates">Zero-Token Gates</a>.</p>
-          </article>
-          <article class="artifact">
-            <h3><a href="https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml">Request a benchmark</a></h3>
-            <p>Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.</p>
-          </article>
+        <div class="artifact-group">
+          <p class="group-label">Installable Tools &amp; Actions</p>
+          <div class="artifacts">
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/stack-quickstart.md">Stack quickstart and lookup index</a></h3>
+              <p>60-second Try the Stack guide plus a Model, Role and Skill Lookup Index for local RTX 5090 slots and cataloged cloud pool slots.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/paired-canary-bench">Paired canary bench (v0.1.2)</a></h3>
+              <p>Standalone stdlib CLI with 12 paired poisoned/clean diffs, --compare-skill measurement, 79 offline tests, 94% branch coverage, rate-limit backoff, and transport-error isolation. The published RTX 5090 matrix remains the v0.1.1 run.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/zero-token-gates">Zero-token gates (v0.1.2)</a></h3>
+              <p>Standalone zero-dependency Python 3.11+ deterministic gate CLI with --demo, --init-ratchet, --strict, composite action.yml (uses: markprovenzano/zero-token-gates@v0.1.2), 71 offline tests, and 92% branch coverage. Marketplace listing: <a href="https://github.com/marketplace/actions/zero-token-gates">Zero-Token Gates</a>.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/issues/new?template=request-a-benchmark.yml">Request a benchmark</a></h3>
+              <p>Submit a model slot, local quantization, or prompt contract for deterministic gate evaluation.</p>
+            </article>
+          </div>
+        </div>
+        <div class="artifact-group">
+          <p class="group-label">Benchmarks, Dossiers &amp; Radar</p>
+          <div class="artifacts">
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/eval-sweep-scorecard.md">Eval sweep scorecard</a></h3>
+              <p>v0.1.0 executive summary for 1,366 verified runs, with the historical PR #143 per-slot receipt retained below.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/tested-model-dossiers.md">Tested model dossiers</a></h3>
+              <p>Verified RTX 5090 six-model paired-canary-bench v0.1.1 matrix with baseline vs skill-assisted catch, false-positive, compliance, lift, and local-pool routing notes.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/open-weight-model-radar.md">Open-weight model radar</a></h3>
+              <p>Read-only RTX 5090 discover-trending scout, 3-step graduation path, verified 32 GB leaderboard baseline, and next-candidate intake.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/poisoned-canary-kit.md">Poisoned canary kit</a></h3>
+              <p>Paired clean and poisoned canary contracts, shadow-mode gate-ratchet criteria, and verifier-bias metrics.</p>
+            </article>
+          </div>
+        </div>
+        <div class="artifact-group">
+          <p class="group-label">Architecture &amp; Verification Receipts</p>
+          <div class="artifacts">
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/plain-english-overview.md">Project overview (2-minute guide)</a></h3>
+              <p>Quick introduction to what mprovenAI does, how dynamic multi-model routing and verification work, and everyday translations for technical terms.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/compute-cloud-routing.md">Dynamic compute cloud</a></h3>
+              <p>Headroom-aware routing across local GPU hardware and cloud pools, cross-host canonical lineage, and independent review enforcement.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/three-skill-starter-pack.md">Three-skill starter pack</a></h3>
+              <p>Sanitized Draft 2020-12 skill contracts with typed inputs, exit conditions, and failure modes prevented.</p>
+            </article>
+            <article class="artifact">
+              <h3><a href="https://github.com/markprovenzano/markprovenzano/blob/main/artifacts/verification-walkthrough.md">Verification walkthrough</a></h3>
+              <p>60-second reproducible verification guide and SQL/canary proof receipts for grant and credit review.</p>
+            </article>
+          </div>
         </div>
       </div>
     </section>
@@ -371,5 +329,6 @@
 <!-- AUTO-SYNC:FOOTER:END -->
     </div>
   </footer>
+  <script src="assets/dashboard.js"></script>
 </body>
 </html>

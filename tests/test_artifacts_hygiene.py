@@ -157,6 +157,10 @@ class ArtifactHygieneTests(unittest.TestCase):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(bench_url, text, f"Missing paired-canary-bench link in {rel}")
             self.assertIn("v0.1.1", text, f"Missing paired-canary-bench v0.1.1 reference in {rel}")
+        for rel in ("README.md", "docs/index.html"):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn("v0.1.2", text, f"Missing paired-canary-bench v0.1.2 reference in {rel}")
+            self.assertIn("79", text, f"Missing paired-canary-bench v0.1.2 test count in {rel}")
 
     def test_zero_token_gates_v012_is_referenced_in_public_surfaces(self) -> None:
         gates_url = "https://github.com/markprovenzano/zero-token-gates"
@@ -413,6 +417,8 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn("https://github.com/marketplace/actions/zero-token-gates", readme_after)
             self.assertIn("v0.1.2", readme_after)
             self.assertIn("v0.1.1", readme_after)
+            self.assertIn("v0.1.2", readme_after)
+            self.assertIn("docs/assets/rtx5090-skill-lift.svg", readme_after)
             self.assertIn("## What mprovenAI does", readme_after)
             self.assertIn("## Public artifacts", readme_after)
             self.assertIn("## Current focus", readme_after)
@@ -427,7 +433,8 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(bench_url, pages_after)
             self.assertIn(gates_url, pages_after)
             self.assertIn("https://github.com/marketplace/actions/zero-token-gates", pages_after)
-            self.assertIn("Paired canary bench (v0.1.1)", pages_after)
+            self.assertIn("Paired canary bench (v0.1.2)", pages_after)
+            self.assertIn("v0.1.1", pages_after)
             self.assertIn("Zero-token gates (v0.1.2)", pages_after)
             self.assertIn("Stack quickstart and lookup index", pages_after)
             self.assertIn("<h2>How mprovenAI works</h2>", pages_after)
