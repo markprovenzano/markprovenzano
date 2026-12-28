@@ -6,13 +6,13 @@ This walkthrough is pinned to [`markprovenzano/mprovenAI`](https://github.com/ma
 
 ## Run the standalone gates offline
 
-You can test the portable gates without cloning mprovenAI. Install [`markprovenzano/zero-token-gates`](https://github.com/markprovenzano/zero-token-gates) ([release v0.1.1](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.1)) and run the 5-second offline demo:
+You can test the portable gates without cloning mprovenAI. Install [`markprovenzano/zero-token-gates`](https://github.com/markprovenzano/zero-token-gates) ([release v0.1.2](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.2), [GitHub Marketplace](https://github.com/marketplace/actions/zero-token-gates)) and run the 5-second offline demo:
 
 ```bash
 python -m zero_token_gates --demo
 ```
 
-That command stays offline. v0.1.1 ships `--init-ratchet` to freeze existing static knob names, `--strict` to fail a scan on any error-severity finding, and a composite `action.yml` (`uses: markprovenzano/zero-token-gates@v0.1.1`). Offline verification on that release: 70 tests, 92% branch coverage.
+That command stays offline. v0.1.2 ships `--init-ratchet` to freeze existing static knob names, `--strict` to fail a scan on any error-severity finding, and a composite `action.yml` (`uses: markprovenzano/zero-token-gates@v0.1.2`). Offline verification on that release: 71 tests, 92% branch coverage.
 
 The 60-second path through gates, paired canaries, and the compute-cloud catalog lives in [`stack-quickstart.md`](stack-quickstart.md).
 
