@@ -4,6 +4,16 @@
 
 This walkthrough is pinned to [`markprovenzano/mprovenAI`](https://github.com/markprovenzano/mprovenAI) `main` at `17450ec`, merged as [PR #143](https://github.com/markprovenzano/mprovenAI/pull/143) on 2026-12-24. Every figure below is already published on [`eval-sweep-scorecard.md`](eval-sweep-scorecard.md). Live re-runs after that snapshot can differ; treat this card as the inspectable receipt for PR #143.
 
+## Run the standalone gates offline
+
+You can test the portable gates without cloning mprovenAI. Install [`markprovenzano/zero-token-gates`](https://github.com/markprovenzano/zero-token-gates) ([release v0.1.0](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.0)) and run the 5-second offline demo:
+
+```bash
+python -m zero_token_gates --demo
+```
+
+That command stays offline. v0.1.0 ships 7 deterministic gates including the Static-Knob Ratchet Gate, plus `--strict` and `--markdown-out` when you scan a real tree.
+
 ## 1. Reproduce the CI snapshot (30 seconds)
 
 Check out the verified commit and confirm the same CI surfaces recorded on the scorecard: 101 deterministic gates, 505 unit tests, 88% coverage, 5/5 golden trajectories, and 2/2 shadow-mode gate-ratchet canaries.
