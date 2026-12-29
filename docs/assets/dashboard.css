@@ -39,7 +39,8 @@ select:focus-visible,
 th button:focus-visible,
 .tab:focus-visible,
 .chip-btn:focus-visible,
-.model-row:focus-visible {
+.model-row:focus-visible,
+audio:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -143,12 +144,51 @@ h3 { margin: 0 0 0.45rem; }
 .artifact,
 .stack-card,
 .explorer,
-.lookup-panel {
+.lookup-panel,
+.audio-card {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;
   box-shadow: var(--shadow);
   padding: 1.1rem 1.15rem;
+}
+
+.audio-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.runtime-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.audio-card audio {
+  display: block;
+  width: 100%;
+  margin: 0 0 1rem;
+}
+
+.audio-points {
+  margin: 0 0 0.85rem;
+  padding-left: 1.2rem;
+  color: var(--muted);
+}
+
+.audio-points li + li { margin-top: 0.35rem; }
+
+.audio-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
 .card strong,
