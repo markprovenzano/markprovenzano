@@ -191,6 +191,18 @@ h3 { margin: 0 0 0.45rem; }
   font-size: 0.88rem;
 }
 
+.audio-spokes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.audio-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
 .card strong,
 .step strong,
 .stack-card strong {
@@ -445,6 +457,7 @@ footer a { font-weight: 700; text-decoration: none; }
   .stack-strip,
   .lookup-grid,
   .dossier-grid { grid-template-columns: repeat(2, 1fr); }
+  .audio-spokes { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
@@ -455,7 +468,8 @@ footer a { font-weight: 700; text-decoration: none; }
   .artifacts,
   .stack-strip,
   .lookup-grid,
-  .dossier-grid { grid-template-columns: 1fr; }
+  .dossier-grid,
+  .audio-spokes { grid-template-columns: 1fr; }
   .toolbar input,
   .toolbar select { min-width: 100%; }
 }
