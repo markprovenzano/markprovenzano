@@ -10,21 +10,25 @@ This card is the 60-second path through the three public repos, plus a Model, Ro
 
 Three standalone commands cover the portable gates, the paired canaries, and the compute-cloud catalog. Each one stays offline or read-only.
 
-**1. Deterministic gates** — [`zero-token-gates` v0.1.2](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.2) ([GitHub Marketplace](https://github.com/marketplace/actions/zero-token-gates))
+**1. Deterministic gates** — [`zero-token-gates` v0.2.0](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.2.0) ([GitHub Marketplace](https://github.com/marketplace/actions/zero-token-gates))
 
 ```bash
 python -m zero_token_gates --demo
+python -m zero_token_gates check --path . --strict
+python -m zero_token_gates --path . --only distinct_model_family --strict
 ```
 
-The demo writes a poisoned fixture and a clean fixture, runs every bundled gate, and reports whether the poisoned tree was caught and the clean tree stayed quiet. v0.1.2 also ships `--init-ratchet`, `--strict`, and a composite `action.yml` (`uses: markprovenzano/zero-token-gates@v0.1.2`). Offline verification on that release: 71 tests, 92% branch coverage.
+The demo writes a poisoned fixture and a clean fixture, runs every bundled gate, and reports whether the poisoned tree was caught and the clean tree stayed quiet. v0.2.0 ships 10 offline gates, the `check` subcommand alias, `--only` as an alias for `--gates`, `--init-ratchet`, `--strict`, `--allow-same-family`, and a composite `action.yml` (`uses: markprovenzano/zero-token-gates@v0.2.0`). Offline verification on that release: 95 tests, 92% branch coverage.
 
-**2. Paired canaries** — [`paired-canary-bench` v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1)
+**2. Paired canaries** — [`paired-canary-bench` v0.2.0](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.2.0)
 
 ```bash
 python -m paired_canary_bench --demo --compare-skill
+python -m paired_canary_bench --demo --compare-skill --check-order-bias --export-dossier dossier.md --dossier-json dossier.json
+python -m paired_canary_bench --demo --compare-skill --skill structured_diff_review,claim_and_boundary_verification
 ```
 
-The demo scores synthetic reviewer profiles, prints baseline and skill-assisted scoreboards, and reports skill lift. v0.1.1 adds `--models`, `--compare-skill`, and `--markdown-out`. Offline verification on that release: 71 tests, 94% branch coverage.
+The demo scores synthetic reviewer profiles, prints baseline and skill-assisted scoreboards, and reports skill lift. v0.2.0 ships 18 bundled cases (9 pairs; 10 `dev`, 8 `held_out`), `--check-order-bias`, `--export-dossier` / `--dossier-json`, and a head-to-head `--skill` matrix. The default skill remains `structured_diff_review`. Offline verification on that release: 100 tests, 92% coverage.
 
 **3. Compute-cloud catalog** — [`mprovenAI`](https://github.com/markprovenzano/mprovenAI)
 
@@ -40,14 +44,14 @@ The three repos form one verification path. Gates run first. Canaries measure re
 
 | Repo | Release | What you run | What it proves |
 | --- | --- | --- | --- |
-| [`zero-token-gates`](https://github.com/markprovenzano/zero-token-gates) | [v0.1.2](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.2) | `--demo`, `--init-ratchet`, `--strict`, composite `action.yml` | Schema, complexity, secrets, boundary, and Static-Knob Ratchet checks run before a model is invoked |
-| [`paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) | [v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1) | `--models`, `--compare-skill`, `--markdown-out` | Paired poisoned/clean review, skill-lift measurement, and a redacted scorecard |
+| [`zero-token-gates`](https://github.com/markprovenzano/zero-token-gates) | [v0.2.0](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.2.0) | `--demo`, `check`, `--only`, `--init-ratchet`, `--strict`, composite `action.yml` | Schema, complexity, secrets, boundary, distinct-family, package-sprawl, and cap-ratchet checks run before a model is invoked |
+| [`paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) | [v0.2.0](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.2.0) | `--models`, `--compare-skill`, `--check-order-bias`, `--export-dossier` | Paired poisoned/clean review, skill-lift measurement, order-bias reporting, and a sanitized dossier |
 | [`mprovenAI`](https://github.com/markprovenzano/mprovenAI) | [v0.1.0](https://github.com/markprovenzano/mprovenAI/releases/tag/v0.1.0) | `python -m adapters.cli doctor --compute-cloud` | Catalog-selected routing across local GPU and cloud pools, with auto-revert on regression |
 
 A practical sequence:
 
-1. Clone `zero-token-gates` at `v0.1.2`, run `--demo`, then freeze existing static knobs with `--init-ratchet` and scan a tree with `--strict`. Drop `action.yml` into CI with `uses: markprovenzano/zero-token-gates@v0.1.2`, or install the Action from the [GitHub Marketplace listing](https://github.com/marketplace/actions/zero-token-gates).
-2. Clone `paired-canary-bench` at `v0.1.1`, run `--demo --compare-skill`, then point `--models` at the local RTX 5090 tags or `--endpoint` plus `--api-key-env` at a cloud OpenAI-compatible route. Export the scorecard with `--markdown-out`.
+1. Clone `zero-token-gates` at `v0.2.0`, run `--demo`, then freeze existing static knobs and verification caps with `--init-ratchet` and scan a tree with `check --path . --strict`. Drop `action.yml` into CI with `uses: markprovenzano/zero-token-gates@v0.2.0`, or install the Action from the [GitHub Marketplace listing](https://github.com/marketplace/actions/zero-token-gates). Optional Action input: `allow-same-family`.
+2. Clone `paired-canary-bench` at `v0.2.0`, run `--demo --compare-skill`, then point `--models` at the local RTX 5090 tags or `--endpoint` plus `--api-key-env` at a cloud OpenAI-compatible route. Export the scorecard with `--markdown-out`, or write a sanitized dossier with `--export-dossier` and `--dossier-json`.
 3. Clone `mprovenAI` and run `python -m adapters.cli doctor --compute-cloud` to inspect how those measured slots sit in the live catalog.
 
 Companion cards: [`tested-model-dossiers.md`](tested-model-dossiers.md) for the local matrix, [`open-weight-model-radar.md`](open-weight-model-radar.md) for the read-only discover-trending intake path, [`eval-sweep-scorecard.md`](eval-sweep-scorecard.md) for cloud receipts, [`compute-cloud-routing.md`](compute-cloud-routing.md) for headroom-aware routing, and [`verification-walkthrough.md`](verification-walkthrough.md) for the pinned CI snapshot.
@@ -115,7 +119,7 @@ Recommendations below follow measured evidence already published on the dossier,
 | `structured_diff_review` | Bind on `muse-glimmer-1.5:latest` for default local review; keep `qwen3:8b` on the v0.1.1 skill plus `--max-tokens 2048` | Historical `eval_sweep` lift: `cloud_groq_fast` +67%, `cloud_openrouter_free` +50%, `cloud_gemini_flash_lite` +33%. Live snapshot highlights remain `needs_skill_calibration` | Local v0.1.1 `--compare-skill` matrix; PR #143 paired reviewer canaries | paired-canary-bench v0.1.1 cloud `--compare-skill` scores: pending live cloud run |
 | `adversarial-challenge` | Historical `local_gpu_default` recorded +39% lift in `v_skill_lift_pairs` | Not published as a live cloud binding on the current snapshot | Scorecard and verification walkthrough, PR #143 warehouse view | Fresh local and cloud paired-canary-bench v0.1.1 runs for this skill id: pending |
 | `skill.paired_canary_review` | Any local reviewer that still needs defect-catch, false-positive, and rubber-stamp telemetry | Any cloud slot whose live `eval_sweep` highlight still reads `needs_skill_calibration` | Starter contract in [`three-skill-starter-pack.md`](three-skill-starter-pack.md); live snapshot skill-lift calibration in progress | Cloud v0.1.1 skill-lift cells: pending live cloud run |
-| `skill.deterministic_gate_preflight` | Runs before any local model call | Runs before any cloud model call | Core starter contract; zero-token-gates v0.1.2 is the portable gate CLI | None for the gate path; model selection stays telemetry-driven after the gates pass |
+| `skill.deterministic_gate_preflight` | Runs before any local model call | Runs before any cloud model call | Core starter contract; zero-token-gates v0.2.0 is the portable gate CLI | None for the gate path; model selection stays telemetry-driven after the gates pass |
 | `skill.atomic_diff_auto_revert` | Applies after a local or cloud slice proposes one atomic diff | Same contract on cloud-routed slices | Core starter contract; regression reverts and catalogs stay unchanged | None for the revert path |
 
 ## Reproduce the local and cloud canary runs

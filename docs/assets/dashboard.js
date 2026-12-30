@@ -182,7 +182,7 @@
       label: "skill.deterministic_gate_preflight",
       local: "Runs before any local model call.",
       cloud: "Runs before any cloud model call.",
-      why: "Core starter contract; zero-token-gates v0.1.2 is the portable gate CLI.",
+      why: "Core starter contract; zero-token-gates v0.2.0 is the portable gate CLI.",
       pending: "None for the gate path; model selection stays telemetry-driven after the gates pass.",
     },
     "skill.atomic_diff_auto_revert": {

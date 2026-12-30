@@ -87,4 +87,8 @@ python -m paired_canary_bench --endpoint http://localhost:11434/v1 --models muse
 
 `--models` runs the twelve-case suite sequentially across the listed tags. `--compare-skill` scores baseline and skill-assisted modes on the same cases. `--max-tokens 2048` keeps thinking traces from truncating mid-object. `--markdown-out scorecard.md` writes the redacted GitHub-flavored scorecard.
 
+## v0.2.0 dossier export
+
+The six-model numbers above remain the verified [`paired-canary-bench` v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1) matrix. The current companion release is [`v0.2.0`](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.2.0). After a demo, live, or matrix run, `--export-dossier dossier.md` writes a sanitized Markdown dossier and `--dossier-json dossier.json` writes the companion JSON. Those exports list per-model recall, specificity, balanced score, rubber-stamp rate, false-positive rate, skill-lift delta, flip-class and failure breakdowns, and a recommended reviewer eligibility tier: `primary_reviewer`, `skill_assisted_reviewer`, `supervised_reviewer`, `hold_for_transport_recovery`, or `ineligible_for_unattended_review`. Exported dossiers redact API keys, local filesystem paths, and raw environment assignments. This card does not republish the historical matrix as a v0.2.0 live re-run.
+
 Companion contracts for the same paired-canary design live in [`poisoned-canary-kit.md`](poisoned-canary-kit.md). Routing context for the local GPU plus cloud pool lives in [`compute-cloud-routing.md`](compute-cloud-routing.md).

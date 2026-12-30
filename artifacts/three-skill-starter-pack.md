@@ -175,5 +175,5 @@ Optional review skill (`is_core`: false). Candidate outputs route through a 3-sp
 }
 ```
 
-To run a live `--compare-skill` A/B test against a local Ollama or OpenAI-compatible model, use the bundled `structured_diff_review` affirmative review contract in [`markprovenzano/paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) (v0.1.1).
+To run a live `--compare-skill` A/B test against a local Ollama or OpenAI-compatible model, use the bundled `structured_diff_review` affirmative review contract in [`markprovenzano/paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) ([v0.2.0](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.2.0)). That release also ships a second built-in skill, `claim_and_boundary_verification`, and a head-to-head `--skill structured_diff_review,claim_and_boundary_verification` matrix. The default remains `structured_diff_review`.
 The three starter contracts above stay in this repo; the runnable skill-lift harness lives in that companion package.

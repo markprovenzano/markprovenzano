@@ -159,19 +159,24 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn("v0.1.1", text, f"Missing paired-canary-bench v0.1.1 reference in {rel}")
         for rel in ("README.md", "docs/index.html"):
             text = (ROOT / rel).read_text(encoding="utf-8")
-            self.assertIn("v0.1.2", text, f"Missing paired-canary-bench v0.1.2 reference in {rel}")
-            self.assertIn("79", text, f"Missing paired-canary-bench v0.1.2 test count in {rel}")
+            self.assertIn("v0.2.0", text, f"Missing paired-canary-bench v0.2.0 reference in {rel}")
+            self.assertIn("100", text, f"Missing paired-canary-bench v0.2.0 test count in {rel}")
+            self.assertIn("18", text, f"Missing paired-canary-bench v0.2.0 case count in {rel}")
 
-    def test_zero_token_gates_v012_is_referenced_in_public_surfaces(self) -> None:
+    def test_zero_token_gates_v020_is_referenced_in_public_surfaces(self) -> None:
         gates_url = "https://github.com/markprovenzano/zero-token-gates"
         marketplace_url = "https://github.com/marketplace/actions/zero-token-gates"
         stale_gate_tags = (
             "zero-token-gates/releases/tag/v0.1.0",
             "zero-token-gates/releases/tag/v0.1.1",
+            "zero-token-gates/releases/tag/v0.1.2",
             "zero-token-gates@v0.1.0",
             "zero-token-gates@v0.1.1",
+            "zero-token-gates@v0.1.2",
             "Zero-token gates (v0.1.1)",
+            "Zero-token gates (v0.1.2)",
             "zero-token-gates v0.1.1",
+            "zero-token-gates v0.1.2",
         )
         for rel in (
             "README.md",
@@ -181,7 +186,7 @@ class ArtifactHygieneTests(unittest.TestCase):
         ):
             text = (ROOT / rel).read_text(encoding="utf-8")
             self.assertIn(gates_url, text, f"Missing zero-token-gates link in {rel}")
-            self.assertIn("v0.1.2", text, f"Missing zero-token-gates v0.1.2 reference in {rel}")
+            self.assertIn("v0.2.0", text, f"Missing zero-token-gates v0.2.0 reference in {rel}")
             self.assertIn(
                 marketplace_url,
                 text,
@@ -222,23 +227,30 @@ class ArtifactHygieneTests(unittest.TestCase):
         self.assertNotIn(marketplace_url, footer)
         self.assertIn("--init-ratchet", readme)
         self.assertIn("action.yml", readme)
-        self.assertIn("uses: markprovenzano/zero-token-gates@v0.1.2", readme)
-        self.assertIn("71 offline tests", readme)
+        self.assertIn("uses: markprovenzano/zero-token-gates@v0.2.0", readme)
+        self.assertIn("10 offline gates", readme)
+        self.assertIn("95 offline tests", readme)
         self.assertIn("92% branch coverage", readme)
+        self.assertIn("distinct_model_family", readme)
         self.assertIn("--init-ratchet", pages)
         self.assertIn("action.yml", pages)
-        self.assertIn("uses: markprovenzano/zero-token-gates@v0.1.2", pages)
-        self.assertIn("71 offline tests", pages)
+        self.assertIn("uses: markprovenzano/zero-token-gates@v0.2.0", pages)
+        self.assertIn("10 offline gates", pages)
+        self.assertIn("95 offline tests", pages)
         self.assertIn("92% branch coverage", pages)
         self.assertIn("python -m zero_token_gates --demo", walkthrough)
         self.assertIn("Run the standalone gates offline", walkthrough)
         self.assertIn("--init-ratchet", walkthrough)
         self.assertIn("--strict", walkthrough)
         self.assertIn("action.yml", walkthrough)
-        self.assertIn("uses: markprovenzano/zero-token-gates@v0.1.2", walkthrough)
-        self.assertIn("71 tests", walkthrough)
+        self.assertIn("uses: markprovenzano/zero-token-gates@v0.2.0", walkthrough)
+        self.assertIn("10 deterministic gates", walkthrough)
+        self.assertIn("distinct_model_family", walkthrough)
+        self.assertIn("package_sprawl_and_doc_budget", walkthrough)
+        self.assertIn("cap_ratchet_integrity", walkthrough)
+        self.assertIn("95 tests", walkthrough)
         self.assertIn("92% branch coverage", walkthrough)
-        self.assertIn("Zero-token gates (v0.1.2)", pages)
+        self.assertIn("Zero-token gates (v0.2.0)", pages)
 
     def test_sync_preserves_poisoned_canary_link_and_manual_sections(self) -> None:
         bench_url = "https://github.com/markprovenzano/paired-canary-bench"
@@ -415,9 +427,9 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(bench_url, readme_after)
             self.assertIn(gates_url, readme_after)
             self.assertIn("https://github.com/marketplace/actions/zero-token-gates", readme_after)
-            self.assertIn("v0.1.2", readme_after)
+            self.assertIn("v0.2.0", readme_after)
             self.assertIn("v0.1.1", readme_after)
-            self.assertIn("v0.1.2", readme_after)
+            self.assertIn("v0.2.0", readme_after)
             self.assertIn("docs/assets/rtx5090-skill-lift.svg", readme_after)
             self.assertIn("## What mprovenAI does", readme_after)
             self.assertIn("## Public artifacts", readme_after)
@@ -433,9 +445,9 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(bench_url, pages_after)
             self.assertIn(gates_url, pages_after)
             self.assertIn("https://github.com/marketplace/actions/zero-token-gates", pages_after)
-            self.assertIn("Paired canary bench (v0.1.2)", pages_after)
+            self.assertIn("Paired canary bench (v0.2.0)", pages_after)
             self.assertIn("v0.1.1", pages_after)
-            self.assertIn("Zero-token gates (v0.1.2)", pages_after)
+            self.assertIn("Zero-token gates (v0.2.0)", pages_after)
             self.assertIn("Stack quickstart and lookup index", pages_after)
             self.assertIn("<h2>How mprovenAI works</h2>", pages_after)
             self.assertIn("<h2>Verification pipeline</h2>", pages_after)
@@ -451,10 +463,12 @@ class ArtifactHygieneTests(unittest.TestCase):
             self.assertIn(bench_url, canary_kit_after)
             self.assertIn(bench_url, starter_pack_after)
             self.assertIn(gates_url, walkthrough_after)
-            self.assertIn("v0.1.2", walkthrough_after)
+            self.assertIn("v0.2.0", walkthrough_after)
             self.assertIn("https://github.com/marketplace/actions/zero-token-gates", walkthrough_after)
             self.assertNotIn("zero-token-gates/releases/tag/v0.1.1", walkthrough_after)
             self.assertNotIn("zero-token-gates@v0.1.1", walkthrough_after)
+            self.assertNotIn("zero-token-gates/releases/tag/v0.1.2", walkthrough_after)
+            self.assertNotIn("zero-token-gates@v0.1.2", walkthrough_after)
             self.assertNotIn("PR #None", readme_after)
             self.assertNotIn("PR #None", pages_after)
 
@@ -483,6 +497,12 @@ class ArtifactHygieneTests(unittest.TestCase):
         self.assertIn("--models", dossier_text)
         self.assertIn("--compare-skill", dossier_text)
         self.assertIn("--max-tokens 2048", dossier_text)
+        self.assertIn("--export-dossier", dossier_text)
+        self.assertIn("--dossier-json", dossier_text)
+        self.assertIn("primary_reviewer", dossier_text)
+        self.assertIn("v0.2.0", dossier_text)
+        self.assertIn("83% catch, 92% compliance", dossier_text)
+        self.assertIn("+16.67% lift", dossier_text)
         self.assertIn("muse-glimmer-1.5:latest", dossier_text)
         self.assertIn("qwen3.8:27b", dossier_text)
         self.assertIn("qwen3:8b", dossier_text)
@@ -555,14 +575,20 @@ class ArtifactHygieneTests(unittest.TestCase):
         self.assertIn("cloud_cohere_compat", quickstart_text)
         self.assertIn("cloud_groq_fast", quickstart_text)
         self.assertIn("paired-canary-bench v0.1.1", quickstart_text)
+        self.assertIn("paired-canary-bench` v0.2.0", quickstart_text)
+        self.assertIn("--check-order-bias", quickstart_text)
+        self.assertIn("--export-dossier", quickstart_text)
+        self.assertIn("claim_and_boundary_verification", quickstart_text)
         self.assertIn("eval_sweep", quickstart_text)
         self.assertIn("zero-token-gates", quickstart_text)
-        self.assertIn("zero-token-gates v0.1.2", quickstart_text)
+        self.assertIn("zero-token-gates` v0.2.0", quickstart_text)
         self.assertIn("https://github.com/marketplace/actions/zero-token-gates", quickstart_text)
-        self.assertIn("uses: markprovenzano/zero-token-gates@v0.1.2", quickstart_text)
+        self.assertIn("uses: markprovenzano/zero-token-gates@v0.2.0", quickstart_text)
         self.assertIn("v0.1.1", quickstart_text)
         self.assertNotIn("zero-token-gates/releases/tag/v0.1.1", quickstart_text)
         self.assertNotIn("zero-token-gates@v0.1.1", quickstart_text)
+        self.assertNotIn("zero-token-gates/releases/tag/v0.1.2", quickstart_text)
+        self.assertNotIn("zero-token-gates@v0.1.2", quickstart_text)
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
@@ -625,8 +651,11 @@ class ArtifactHygieneTests(unittest.TestCase):
         self.assertIn("Next candidate intake", radar_text)
         self.assertIn("PR #176", radar_text)
         self.assertIn("zero-token-gates", radar_text)
-        self.assertIn("v0.1.2", radar_text)
+        self.assertIn("v0.2.0", radar_text)
         self.assertIn("https://github.com/marketplace/actions/zero-token-gates", radar_text)
+        self.assertIn("uses: markprovenzano/zero-token-gates@v0.2.0", radar_text)
+        self.assertNotIn("zero-token-gates/releases/tag/v0.1.2", radar_text)
+        self.assertNotIn("zero-token-gates@v0.1.2", radar_text)
 
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
@@ -654,6 +683,85 @@ class ArtifactHygieneTests(unittest.TestCase):
 
         two_ai_re = re.compile(r"\btwo[- ]ai\b", re.IGNORECASE)
         self.assertIsNone(two_ai_re.search(radar_text))
+
+    def test_auto_sync_markers_remain_intact_and_v020_release_links_are_valid(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        gates_release = "https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.2.0"
+        bench_release = "https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.2.0"
+        release_re = re.compile(
+            r"^https://github\.com/markprovenzano/"
+            r"(?:zero-token-gates|paired-canary-bench)/releases/tag/v0\.2\.0$"
+        )
+
+        self.assertEqual(readme.count(sync_portfolio.README_START), 1)
+        self.assertEqual(readme.count(sync_portfolio.README_END), 1)
+        self.assertEqual(pages.count(sync_portfolio.CARDS_START), 1)
+        self.assertEqual(pages.count(sync_portfolio.CARDS_END), 1)
+        self.assertEqual(pages.count(sync_portfolio.FOOTER_START), 1)
+        self.assertEqual(pages.count(sync_portfolio.FOOTER_END), 1)
+
+        snapshot = _marked_block(
+            readme,
+            sync_portfolio.README_START,
+            sync_portfolio.README_END,
+        )
+        cards = _marked_block(
+            pages,
+            sync_portfolio.CARDS_START,
+            sync_portfolio.CARDS_END,
+        )
+        footer = _marked_block(
+            pages,
+            sync_portfolio.FOOTER_START,
+            sync_portfolio.FOOTER_END,
+        )
+        self.assertTrue(snapshot.startswith(sync_portfolio.README_START))
+        self.assertTrue(snapshot.endswith(sync_portfolio.README_END))
+        self.assertTrue(cards.startswith(sync_portfolio.CARDS_START))
+        self.assertTrue(cards.endswith(sync_portfolio.CARDS_END))
+        self.assertTrue(footer.startswith(sync_portfolio.FOOTER_START))
+        self.assertTrue(footer.endswith(sync_portfolio.FOOTER_END))
+        self.assertGreater(len(snapshot), len(sync_portfolio.README_START) + len(sync_portfolio.README_END))
+        self.assertGreater(len(cards), len(sync_portfolio.CARDS_START) + len(sync_portfolio.CARDS_END))
+        self.assertGreater(len(footer), len(sync_portfolio.FOOTER_START) + len(sync_portfolio.FOOTER_END))
+        self.assertNotIn(gates_release, snapshot)
+        self.assertNotIn(bench_release, snapshot)
+        self.assertNotIn(gates_release, cards)
+        self.assertNotIn(bench_release, cards)
+        self.assertNotIn(gates_release, footer)
+        self.assertNotIn(bench_release, footer)
+
+        self.assertRegex(gates_release, release_re)
+        self.assertRegex(bench_release, release_re)
+        self.assertIn(gates_release, readme)
+        self.assertIn(bench_release, readme)
+        self.assertIn(bench_release, pages)
+        self.assertIn(
+            gates_release,
+            (ROOT / "artifacts" / "verification-walkthrough.md").read_text(encoding="utf-8"),
+        )
+        self.assertIn(
+            gates_release,
+            (ROOT / "artifacts" / "stack-quickstart.md").read_text(encoding="utf-8"),
+        )
+        self.assertIn(
+            bench_release,
+            (ROOT / "artifacts" / "poisoned-canary-kit.md").read_text(encoding="utf-8"),
+        )
+        self.assertIn(
+            bench_release,
+            (ROOT / "artifacts" / "tested-model-dossiers.md").read_text(encoding="utf-8"),
+        )
+
+        kit = (ROOT / "artifacts" / "poisoned-canary-kit.md").read_text(encoding="utf-8")
+        self.assertIn("18 bundled cases", kit)
+        self.assertIn("9 pairs", kit)
+        self.assertIn("silent_test_weakening", kit)
+        self.assertIn("unverified_execution_claim", kit)
+        self.assertIn("workspace_path_escape", kit)
+        self.assertIn("--check-order-bias", kit)
+        self.assertIn("claim_and_boundary_verification", kit)
 
     def test_pages_includes_social_and_canonical_metadata(self) -> None:
         pages = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
