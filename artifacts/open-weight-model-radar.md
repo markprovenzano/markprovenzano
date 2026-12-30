@@ -36,7 +36,7 @@ The scout ranks by live feed popularity. It does not freeze a static cutoff, and
 A newly listed open-weight tag becomes a local slot only after this path:
 
 1. Scout trending 24-32 GB open-weight candidates with mprovenAI `discover-trending` (read-only).
-2. Benchmark candidate tags head-to-head offline/locally on RTX 5090 with [`paired-canary-bench` v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1) (`--models ... --split all --compare-skill --max-tokens 2048 --markdown-out`).
+2. Benchmark candidate tags head-to-head offline/locally on RTX 5090 with [`paired-canary-bench` v0.2.0](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.2.0) (`--models ... --split all --compare-skill --max-tokens 2048 --markdown-out`). Keep the published six-model baseline comparable by recording the same catch, false-positive, compliance, lift, and latency fields.
 3. Onboard into mprovenAI only after empirical telemetry and deterministic zero-token gates pass.
 
 Step 1 never mutates catalogs. Step 2 is the measured contrast against the current local baseline. Step 3 is the only point where a catalog write is even eligible, and that write still has to clear independent review plus the zero-token gates.
@@ -77,7 +77,7 @@ Intake stays gated:
 - A candidate that has not been benchmarked on the RTX 5090 stays off this table. This card does not invent live scout rows or unpublished scores.
 - After a head-to-head matrix run, the tag still has to clear empirical telemetry, distinct canonical lineage for review, and deterministic zero-token gates before mprovenAI can onboard it.
 
-Until that measured run lands, routing continues to use the six verified local dossiers. Cloud slots stay on the same compute-cloud surface documented in [`compute-cloud-routing.md`](compute-cloud-routing.md). Portable gate checks for the onboard step live in [`zero-token-gates` v0.1.2](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.2) and the [GitHub Marketplace Action](https://github.com/marketplace/actions/zero-token-gates) (`uses: markprovenzano/zero-token-gates@v0.1.2`).
+Until that measured run lands, routing continues to use the six verified local dossiers. Cloud slots stay on the same compute-cloud surface documented in [`compute-cloud-routing.md`](compute-cloud-routing.md). Portable gate checks for the onboard step live in [`zero-token-gates` v0.2.0](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.2.0) and the [GitHub Marketplace Action](https://github.com/marketplace/actions/zero-token-gates) (`uses: markprovenzano/zero-token-gates@v0.2.0`).
 
 ## Where to go next
 

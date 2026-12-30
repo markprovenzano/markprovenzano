@@ -6,13 +6,13 @@ This walkthrough is pinned to [`markprovenzano/mprovenAI`](https://github.com/ma
 
 ## Run the standalone gates offline
 
-You can test the portable gates without cloning mprovenAI. Install [`markprovenzano/zero-token-gates`](https://github.com/markprovenzano/zero-token-gates) ([release v0.1.2](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.1.2), [GitHub Marketplace](https://github.com/marketplace/actions/zero-token-gates)) and run the 5-second offline demo:
+You can test the portable gates without cloning mprovenAI. Install [`markprovenzano/zero-token-gates`](https://github.com/markprovenzano/zero-token-gates) ([release v0.2.0](https://github.com/markprovenzano/zero-token-gates/releases/tag/v0.2.0), [GitHub Marketplace](https://github.com/marketplace/actions/zero-token-gates)) and run the 5-second offline demo:
 
 ```bash
 python -m zero_token_gates --demo
 ```
 
-That command stays offline. v0.1.2 ships `--init-ratchet` to freeze existing static knob names, `--strict` to fail a scan on any error-severity finding, and a composite `action.yml` (`uses: markprovenzano/zero-token-gates@v0.1.2`). Offline verification on that release: 71 tests, 92% branch coverage.
+That command stays offline. v0.2.0 ships 10 deterministic gates. The three gates added in this release are `distinct_model_family` (fails closed when Drafter and Checker share a canonical provider or model family unless `allow_same_family` / `--allow-same-family` is set), `package_sprawl_and_doc_budget` (caps Python modules per package at 15 and Markdown paragraph length at 1800 characters, ignoring code fences and tables), and `cap_ratchet_integrity` (blocks loosening `max_file_lines`, `max_complexity`, `max_modules_per_package`, `max_doc_paragraph_chars`, and grandfathered cap maps). `--init-ratchet` now snapshots verification caps as well as existing static knob names. `--strict` still fails a scan on any error-severity finding. The CLI accepts `check` as a scan alias and `--only` as an alias for `--gates`. The composite `action.yml` pin is `uses: markprovenzano/zero-token-gates@v0.2.0`, with optional `allow-same-family`. Offline verification on that release: 95 tests, 92% branch coverage.
 
 The 60-second path through gates, paired canaries, and the compute-cloud catalog lives in [`stack-quickstart.md`](stack-quickstart.md).
 

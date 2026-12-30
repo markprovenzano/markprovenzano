@@ -6,11 +6,15 @@
 
 ## Run it yourself
 
-The standalone Apache-2.0 companion repo is [`markprovenzano/paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) ([release v0.1.1](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.1.1)). Runtime dependencies are the Python 3.11+ standard library only. v0.1.1 ships 71 offline tests, 94% branch coverage, a `--models` matrix runner, and `--markdown-out` scorecard export. Offline demo:
+The standalone Apache-2.0 companion repo is [`markprovenzano/paired-canary-bench`](https://github.com/markprovenzano/paired-canary-bench) ([release v0.2.0](https://github.com/markprovenzano/paired-canary-bench/releases/tag/v0.2.0)). Runtime dependencies are the Python 3.11+ standard library only. v0.2.0 ships 100 offline tests, 92% coverage, 18 bundled cases across 9 pairs (10 `dev`, 8 `held_out`), a `--models` matrix runner, `--markdown-out` scorecard export, `--check-order-bias`, and `--export-dossier` / `--dossier-json`. The three agent-failure families added in this release are `silent_test_weakening`, `unverified_execution_claim`, and `workspace_path_escape`. Offline demo:
 
 ```bash
 python -m paired_canary_bench --demo --compare-skill
+python -m paired_canary_bench --demo --compare-skill --check-order-bias --export-dossier dossier.md --dossier-json dossier.json
+python -m paired_canary_bench --demo --compare-skill --skill structured_diff_review,claim_and_boundary_verification
 ```
+
+`--check-order-bias` re-runs the suite clean-first with reversed multi-file diff sections and reports `order_flip_rate`. `--export-dossier` writes a sanitized verifier-honesty dossier with recall, specificity, balanced score, rubber-stamp rate, false-positive rate, skill-lift delta, flip-class and failure breakdowns, and a reviewer eligibility tier. The default skill remains `structured_diff_review`; `claim_and_boundary_verification` is the second built-in affirmative skill.
 
 Companion proof: [`artifacts/tested-model-dossiers.md`](tested-model-dossiers.md) records the verified RTX 5090 six-model paired-canary-bench v0.1.1 matrix.
 
