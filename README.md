@@ -29,23 +29,23 @@ Declarative multi-agent OS. Behavior is selected from Draft 2020-12 JSON catalog
 Each step runs a Drafter-Checker-Gate loop. Self-improvement applies one atomic diff. A regression triggers auto-revert and leaves catalogs unchanged.
 
 <!-- AUTO-SYNC:SNAPSHOT:START -->
-Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano/mprovenAI) `main` at `bb07c00` (public, Apache-2.0, 2026-12-30, release `v0.1.0`). Snapshot schema `1.0.0` generated at `2026-12-30T22:11:50Z` from commit `965ba7d` / PR #202.
+Live CI and catalog metrics from [`mprovenAI`](https://github.com/markprovenzano/mprovenAI) `main` at `20b872f` (public, Apache-2.0, 2027-01-02, release `v0.1.0`). Snapshot schema `1.0.0` generated at `2027-01-02T02:59:30Z` from commit `b2ac1bb` / PR #246.
 
 | Surface | Verified result |
 | --- | --- |
 | Deterministic gate checks | 49 active deterministic gates in CI; 60 cataloged gates |
-| Unit tests | 745 |
+| Unit tests | 817 |
 | Test coverage | 88% |
 | Golden trajectories & ratchet canaries | 11/11 golden trajectories pass; 2/2 shadow-mode gate-ratchet canaries promotable |
-| CI | Live `main` HEAD `bb07c00` on 2026-12-30 |
-| Catalog footprint | 60 gates, 23 skills, 35 tools, 30 models, 10 roles, 5 input formats, 7 output formats |
+| CI | Live `main` HEAD `20b872f` on 2027-01-02 |
+| Catalog footprint | 60 gates, 23 skills, 35 tools, 44 models, 10 roles, 5 input formats, 7 output formats |
 | Continuous discovery & analytics warehouse | 1,366 verified runs projected in the derived eval warehouse |
-| Latest live desk sweep (`965ba7d`) | 1,366 verified runs at $0.00; 46 HTTP 429s; 0 catalog mutations |
+| Latest live desk sweep (`b2ac1bb`) | 1,366 verified runs at $0.00; 46 HTTP 429s; 0 catalog mutations |
 | Cloud Golden Benchmark | 76.2% pass rate; 10,146ms median latency; 85.8% AuditVerdict compliance across 7 slots |
 | Empirical Skill-Lift & Verifier-Bias catches | Verifier bias status: calibrated (0 open findings); paired clean+poisoned canary sweeps active (skill-lift calibration in progress). |
 | Local RTX 5090 baseline | `muse-glimmer-1.5:latest` — 77.8% local pass rate; 85.8% overall AuditVerdict compliance |
 
-Eval provenance is promoted from the live upstream snapshot `965ba7d` / PR #202 with 1,366 verified runs. CI, catalog, license, and `main` HEAD metrics reflect live `mprovenAI` `main` at `bb07c00` (snapshot `965ba7d` / PR #202).
+Eval provenance is promoted from the live upstream snapshot `b2ac1bb` / PR #246 with 1,366 verified runs. CI, catalog, license, and `main` HEAD metrics reflect live `mprovenAI` `main` at `20b872f` (snapshot `b2ac1bb` / PR #246).
 <!-- AUTO-SYNC:SNAPSHOT:END -->
 
 ## Verification architecture
